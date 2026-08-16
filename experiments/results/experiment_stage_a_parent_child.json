@@ -1,0 +1,136 @@
+{
+  "experiment_id": "stage_a_parent_child",
+  "label": "parent_child p2000/c500 k5",
+  "config": {
+    "experiment_id": "stage_a_parent_child",
+    "chunk_strategy": "parent_child",
+    "chunk_size": 800,
+    "chunk_overlap": 100,
+    "semantic_threshold": 0.8,
+    "parent_size": 2000,
+    "child_size": 500,
+    "child_overlap": 50,
+    "expand_parent_context": true,
+    "retrieval_strategy": "dense",
+    "top_k": 5,
+    "max_context_length": 4000,
+    "max_chunks": null,
+    "temperature": 0.0,
+    "max_tokens": null,
+    "model": "qwen-plus",
+    "rerank": false,
+    "collection_name": "rag_exp_parent_child_p2000_c500",
+    "skip_prepare": false,
+    "processed_docs_dir": "data/processed_documents"
+  },
+  "prepare": {
+    "status": "indexed",
+    "collection": "rag_exp_parent_child_p2000_c500",
+    "documents": 42,
+    "chunks": 4610,
+    "chunk_dir": "C:\\Users\\Administrator\\Desktop\\My Agent\\LangGraph_RAG\\data\\experiment_chunks\\rag_exp_parent_child_p2000_c500",
+    "total_chunked": 4610
+  },
+  "dataset_name": "langgraph_rag_benchmark",
+  "case_count": 5,
+  "aggregates": {
+    "recall_at_k": 0.8,
+    "precision_at_k": 0.6,
+    "mrr": 0.65,
+    "hit_rate": 0.8,
+    "keyword_coverage": 0.725,
+    "answer_length": 960.2,
+    "latency_ms": 4673.9212,
+    "recall": 0.8,
+    "precision": 0.6,
+    "keyword": 0.725,
+    "latency": 4673.9212
+  },
+  "cases": [
+    {
+      "id": "001",
+      "question": "What is LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.8,
+        "mrr": 1.0,
+        "hit_rate": 1.0,
+        "keyword_coverage": 0.625,
+        "answer_length": 955.0,
+        "citation_accuracy": null,
+        "latency_ms": 4347.649,
+        "answer": "LangGraph is a **low-level orchestration framework and runtime** for building, managing, and deploying **long-running, stateful agents**. It enables fine-grained control by allowing you to mix **deterministic, hand-coded steps** with **LLM-driven agentic steps** in a single graph—supporting bespoke, reliable, and auditable agent workflows.\n\nKey characteristics include:\n- Focus on **agent orchestration**, not prompt or architecture abstraction.\n- Core capabilities: **durable execution**, **streaming**, **human-in-the-loop**, **comprehensive memory**, and **debugging via LangSmith**.\n- Built on the **Pregel** model (inspired by Google’s Pregel and Apache Beam), using actors and channels for parallel, stateful computation.\n- Can be used **standalone**, but integrates seamlessly with LangChain components (though LangChain is not required).\n\nIt is trusted by companies like Klarna, Uber, and J.P. Morgan for complex, production-grade agent systems."
+      }
+    },
+    {
+      "id": "002",
+      "question": "What is StateGraph in LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "mrr": 0.0,
+        "hit_rate": 0.0,
+        "keyword_coverage": 0.75,
+        "answer_length": 1555.0,
+        "citation_accuracy": null,
+        "latency_ms": 8860.965,
+        "answer": "`StateGraph` in LangGraph is a class used to define **stateful, directed graphs** where each node operates on a shared, typed state. It is the primary way to build stateful workflows (e.g., chatbots, agents, multi-step reasoning) in LangGraph.\n\nKey points from the knowledge base:\n\n- `StateGraph` is compiled into a [`Pregel`](https://reference.langchain.com/python/langgraph/pregel/main/Pregel) runtime instance — LangGraph’s execution engine.\n- It requires a **state schema**, defined via `TypedDict`, Pydantic model, or dataclass, which determines both input and output structure.\n- State updates can be controlled using **reducers** (e.g., `add_messages` for appending messages) or bypassed with `Overwrite` for direct replacement.\n- Nodes are added via `.add_node()`, and entry/exit points are set with `.set_entry_point()` and `.set_finish_point()` (or `END`).\n- It supports advanced patterns: sequences, branches, loops, map-reduce (via `Send`), and control-flow + state updates (via `Command`).\n\nExample usage:\n```python\nfrom langgraph.graph import StateGraph, START, END\nfrom typing_extensions import TypedDict\nfrom langgraph.graph.message import add_messages\n\nclass State(TypedDict):\n    messages: Annotated[list, add_messages]\n    extra_field: int\n\ndef node(state: State):\n    return {\"messages\": [(\"ai\", \"Hello\")], \"extra_field\": 42}\n\ngraph = StateGraph(State).add_node(\"node\", node).set_entry_point(\"node\").set_finish_point(END).compile()\n```\n\nIn short: `StateGraph` is the **core builder class for stateful, executable graphs** in LangGraph."
+      }
+    },
+    {
+      "id": "003",
+      "question": "What is a checkpointer in LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.8,
+        "mrr": 1.0,
+        "hit_rate": 1.0,
+        "keyword_coverage": 1.0,
+        "answer_length": 730.0,
+        "citation_accuracy": null,
+        "latency_ms": 3388.7960000000003,
+        "answer": "A checkpointer in LangGraph is a component that **saves snapshots of graph state at each super-step**, organized into **threads**. It enables:\n\n- **Persistence** (e.g., conversational memory across interactions),  \n- **Human-in-the-loop workflows** (allowing inspection, interruption, and resumption of execution),  \n- **Fault-tolerant execution**, and  \n- **Time-travel debugging**.\n\nCheckpointers are required for features like interrupts and memory. LangGraph provides several implementations — such as `InMemorySaver` (included by default), `SqliteSaver`, `PostgresSaver`, and `CosmosDBSaverSync` — each implemented as standalone, installable libraries. When using the **Agent Server**, checkpointing is handled automatically."
+      }
+    },
+    {
+      "id": "004",
+      "question": "What is a LangGraph store used for?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.4,
+        "mrr": 0.25,
+        "hit_rate": 1.0,
+        "keyword_coverage": 0.75,
+        "answer_length": 692.0,
+        "citation_accuracy": null,
+        "latency_ms": 2691.397,
+        "answer": "A LangGraph store is used for **cross-thread long-term memory**, enabling agents to persist information—such as user preferences, accumulated knowledge, or facts—across multiple threads and beyond a single conversation. Unlike checkpointers (which save full graph state *per thread*), stores hold arbitrary key-value data accessible from *any thread*.\n\nThey complement per-thread checkpointer persistence by providing shared, durable state. When using the Agent Server, stores are handled automatically; for custom deployments, persistent options like `PostgresStore`, `MongoDBStore`, or `RedisStore` are recommended for production (while `InMemoryStore` is suitable for development/testing)."
+      }
+    },
+    {
+      "id": "005",
+      "question": "What is Pregel in LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0,
+        "keyword_coverage": 0.5,
+        "answer_length": 869.0,
+        "citation_accuracy": null,
+        "latency_ms": 4080.7989999999995,
+        "answer": "In LangGraph, **Pregel** is the runtime that implements and manages the execution of LangGraph applications. It is named after Google’s [Pregel algorithm](https://research.google/pubs/pub37252/) for large-scale parallel graph computation.\n\nPregel combines **actors** (i.e., `PregelNode`s) and **channels** into a single application, organizing execution into steps following the **Bulk Synchronous Parallel (BSP)** model — each step has three phases:\n\n- **Plan**: Select actors to execute (e.g., those subscribed to input channels or channels updated in the prior step),  \n- **Execution**: Run selected actors in parallel; their channel writes are not visible until the next step,  \n- **Update**: Commit all channel writes from this step.\n\nCompiling a `StateGraph` or using the `@entrypoint` decorator produces a `Pregel` instance, which can then be invoked with input."
+      }
+    }
+  ]
+}

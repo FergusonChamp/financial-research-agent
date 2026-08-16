@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Financial Research Agent — 问题处理流程</title>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "neutral",
+      flowchart: { curve: "basis", htmlLabels: true, padding: 12 },
+      sequence: { mirrorActors: false, messageAlign: "left" },
+    });
+  </script>
+  <style>
+    :root {
+      --bg: #f0f3f6;
+      --surface: #ffffff;
+      --ink: #15202b;
+      --muted: #5c6b7a;
+      --line: #d0d8e0;
+      --accent: #0b6e4f;
+      --accent-soft: #dceee6;
+      --llm: #6b3fa0;
+      --llm-soft: #efe8f7;
+      --det: #1a5f9e;
+      --det-soft: #e3eef8;
+      --code-bg: #e8eef3;
+      --warn-bg: #fff6e8;
+      --warn-border: #d4a85a;
+      --ok-bg: #e7f5ee;
+      --ok-border: #6aa88a;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 0% 0%, #d5e8df 0%, transparent 45%),
+        radial-gradient(ellipse at 100% 0%, #d6e4f2 0%, transparent 42%),
+        var(--bg);
+      line-height: 1.65;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      max-width: 1280px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+    nav {
+      position: sticky; top: 0; align-self: start;
+      height: 100vh; overflow-y: auto;
+      padding: 1.35rem 0.8rem 2rem 1rem;
+      border-right: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(6px);
+    }
+    nav .brand { font-weight: 700; color: var(--accent); font-size: 0.95rem; }
+    nav .sub { font-size: 0.74rem; color: var(--muted); margin: 0.25rem 0 0.9rem; line-height: 1.4; }
+    nav .group {
+      font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--muted); font-weight: 700; margin: 0.9rem 0 0.2rem 0.3rem;
+    }
+    nav a {
+      display: block; color: var(--muted); text-decoration: none;
+      font-size: 0.8rem; padding: 0.22rem 0.4rem; border-radius: 6px; margin: 0.03rem 0;
+    }
+    nav a:hover { background: var(--accent-soft); color: var(--accent); }
+    main { padding: 1.5rem 1.5rem 3.5rem; }
+    header h1 {
+      margin: 0 0 0.35rem; font-size: 1.7rem; letter-spacing: -0.02em; color: var(--accent);
+    }
+    header .lead { color: var(--muted); margin: 0 0 1rem; max-width: 78ch; }
+    .badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 650;
+      padding: 0.15rem 0.55rem; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); margin: 0 0.25rem 0.8rem 0;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem 1.35rem;
+      margin: 0 0 1rem;
+      box-shadow: 0 1px 0 rgba(21, 32, 43, 0.03);
+    }
+    section h2 {
+      margin: 0 0 0.75rem; font-size: 1.2rem;
+      border-bottom: 1px solid var(--line); padding-bottom: 0.45rem;
+    }
+    section h3 { margin: 1.1rem 0 0.45rem; font-size: 1.02rem; }
+    p { margin: 0.4rem 0 0.65rem; }
+    ul, ol { margin: 0.3rem 0 0.7rem; padding-left: 1.25rem; }
+    li { margin: 0.22rem 0; }
+    code, .mono {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.86em; background: var(--code-bg);
+      padding: 0.1em 0.35em; border-radius: 4px;
+    }
+    pre {
+      background: #15202b; color: #e7eef5;
+      padding: 0.9rem 1rem; border-radius: 8px;
+      overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+      margin: 0.5rem 0 0.85rem;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
+    .mermaid {
+      background: #fafcfe; border: 1px solid var(--line);
+      border-radius: 10px; padding: 0.8rem; margin: 0.5rem 0 0.9rem; overflow-x: auto;
+    }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.86rem;
+      margin: 0.5rem 0 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--line); padding: 0.45rem 0.55rem;
+      text-align: left; vertical-align: top;
+    }
+    th { background: #f3f6f9; font-weight: 600; }
+    tr:nth-child(even) td { background: #fafcfe; }
+    .tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 650;
+      padding: 0.12rem 0.45rem; border-radius: 999px; vertical-align: middle;
+    }
+    .tag-llm { background: var(--llm-soft); color: var(--llm); }
+    .tag-det { background: var(--det-soft); color: var(--det); }
+    .tag-no { background: #eceff2; color: #546270; }
+    .callout {
+      border-left: 3px solid var(--ok-border); background: var(--ok-bg);
+      padding: 0.65rem 0.85rem; border-radius: 0 8px 8px 0;
+      margin: 0.6rem 0 0.9rem; font-size: 0.9rem;
+    }
+    .callout.warn {
+      border-left-color: var(--warn-border); background: var(--warn-bg);
+    }
+    .node-card {
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 0.85rem 1rem; margin: 0.7rem 0; background: #fbfdff;
+    }
+    .node-card h3 {
+      margin: 0 0 0.35rem; display: flex; align-items: center;
+      gap: 0.45rem; flex-wrap: wrap;
+    }
+    .io-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+      .io-grid { grid-template-columns: 1fr; }
+    }
+    .io-box {
+      background: #f6f8fa; border: 1px solid var(--line);
+      border-radius: 8px; padding: 0.55rem 0.7rem; font-size: 0.84rem;
+    }
+    .io-box strong { display: block; margin-bottom: 0.25rem; font-size: 0.78rem; color: var(--muted); }
+    footer {
+      margin-top: 1.5rem; color: var(--muted); font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <nav>
+    <div class="brand">Financial Research Agent</div>
+    <div class="sub">问题处理流程 · LangGraph 节点 · LLM Context</div>
+    <div class="group">总览</div>
+    <a href="#overview">流程总览</a>
+    <a href="#research-path">确定性研究协议</a>
+    <div class="group">节点</div>
+    <a href="#n-resolve">1 resolve_intent_entity</a>
+    <a href="#n-direct">2 finalize_direct_answer</a>
+    <a href="#n-select">3 select_ready_tasks</a>
+    <a href="#n-exec">4 execute_task</a>
+    <a href="#n-merge">5 merge_task_result</a>
+    <a href="#n-report">6 generate_report</a>
+    <a href="#n-verify">7 verify_report</a>
+    <a href="#n-gate">8 quality_gate</a>
+    <a href="#n-memory">9 save_memory</a>
+    <div class="group">LLM Context</div>
+    <a href="#ctx-model">Context 组装模型</a>
+    <a href="#ctx-intent">Intent Planner Context</a>
+    <a href="#ctx-report">Report Context</a>
+    <a href="#ctx-gate">Quality Gate Context</a>
+    <div class="group">路由</div>
+    <a href="#routing">条件边与 Gate 决策</a>
+  </nav>
+
+  <main>
+    <header>
+      <h1>收到问题后的处理流程</h1>
+      <p class="lead">
+        本文描述 Financial Research Agent 在用户提问后的完整 LangGraph 执行链：
+        各节点功能、处理逻辑、输入输出，以及 LLM Context 组成与信息来源。
+        <strong>LLM-first Intent</strong>：resolve 用 LLM 产出意图/方案 JSON；
+        Framework → Procedure → Tasks 仍由确定性层编译；无独立 <code>create_plan</code> 节点。
+        Gate 必须以 query + report 判是否答到问题，并将 replan_advice 回传规划 LLM。
+      </p>
+      <span class="badge">同步代码 2026-08-03</span>
+      <span class="badge">LLM-first Intent + Gate Advice</span>
+      <span class="badge">sources: graph.py · nodes.py · intent_solution.py · node_policies.py</span>
+    </header>
+
+    <!-- ========== OVERVIEW ========== -->
+    <section id="overview">
+      <h2>1. 流程总览</h2>
+      <div class="mermaid">
+flowchart TD
+  Start([用户问题 query]) --> Resolve[resolve_intent_entity]
+  Resolve -->|needs_research false| Direct[finalize_direct_answer]
+  Direct --> Memory[save_memory]
+  Resolve -->|needs_research true| Select[select_ready_tasks]
+  Select -->|有就绪任务| Exec[execute_task]
+  Select -->|无任务/失败| Report[generate_report]
+  Exec --> Merge[merge_task_result]
+  Merge -->|仍有可调度任务| Select
+  Merge -->|全部结束或阻塞| Report
+  Report --> Verify[verify_report]
+  Verify --> Gate[quality_gate]
+  Gate -->|retry| Select
+  Gate -->|replan| Resolve
+  Gate -->|pass / limited / failed| Memory
+  Memory --> EndNode([END final_answer])
+
+  classDef llm fill:#efe8f7,stroke:#6b3fa0,color:#3a2060
+  classDef det fill:#e3eef8,stroke:#1a5f9e,color:#0f3a62
+  class Resolve,Report,Gate llm
+  class Direct,Select,Exec,Merge,Verify,Memory det
+      </div>
+      <p>
+        <span class="tag tag-llm">紫色</span> = 可能调用 LLM &nbsp;
+        <span class="tag tag-det">蓝色</span> = 纯确定性 / 工具执行
+      </p>
+      <div class="callout">
+        <strong>设计原则：</strong>LLM 判断意图与研究方案纲要（intent_solution）；
+        ResearchFramework → RequirementSchema → CapabilityPlan → ResearchProcedure → Method Tasks
+        由确定性编译；LLM 不得直接写最终 task 结构或改 method/capability/depends。
+      </div>
+    </section>
+
+    <!-- ========== RESEARCH PATH ========== -->
+    <section id="research-path">
+      <h2>2. 确定性研究协议（由 Intent Solution 驱动编译）</h2>
+      <div class="mermaid">
+flowchart LR
+  Q[Query] --> LLM[Intent LLM JSON]
+  LLM --> Sol[intent_solution]
+  Sol --> FW[ResearchFramework]
+  FW --> RS[RequirementSchema]
+  RS --> CP[CapabilityPlan]
+  CP --> RP[ResearchProcedure]
+  RP --> MT[Method Tasks]
+  MT --> EX[Existing Executors]
+      </div>
+      <table>
+        <thead>
+          <tr><th>层</th><th>职责</th><th>主要产出</th><th>代码</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ResearchFramework</code></td>
+            <td>问题分类与研究维度</td>
+            <td>question_type、dimensions、required metrics/topics</td>
+            <td><code>research/framework.py</code></td>
+          </tr>
+          <tr>
+            <td><code>RequirementSchema</code></td>
+            <td>字段级需求</td>
+            <td>entity × metric × periods / topic items</td>
+            <td><code>research/requirements.py</code></td>
+          </tr>
+          <tr>
+            <td><code>CapabilityPlan</code></td>
+            <td>需求 → 原子能力</td>
+            <td>assignments、blocked_requirements、coverage_score</td>
+            <td><code>research/capabilities/</code></td>
+          </tr>
+          <tr>
+            <td><code>ResearchProcedure</code></td>
+            <td>研究步骤 + methods + 依赖 DAG</td>
+            <td>steps、execution_order、research_methods、completion_criteria</td>
+            <td><code>research/procedure/</code></td>
+          </tr>
+          <tr>
+            <td><code>Method Tasks</code></td>
+            <td>受控展开执行任务</td>
+            <td><code>proc_{step}</code> 或 <code>proc_{step}__{method}</code></td>
+            <td><code>procedure/tasks.py</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>示例：investment 的 <code>profitability</code> 步声明
+        <code>metric_collection</code> + <code>margin_analysis</code> →
+        两个串联 task（retrieval → calculation）。</p>
+    </section>
+
+    <!-- ========== NODES ========== -->
+    <section id="nodes">
+      <h2>3. 各节点详解</h2>
+
+      <div class="node-card" id="n-resolve">
+        <h3>3.1 <code>resolve_intent_entity</code> <span class="tag tag-llm">LLM + 确定性编译</span></h3>
+        <p><strong>功能：</strong>解析实体/期间 → LLM 产出 <code>intent_solution</code> JSON →
+          确定性 <code>compile_solution_to_plan</code>（合并原 create_plan）。</p>
+        <p><strong>处理逻辑：</strong></p>
+        <ol>
+          <li>实体：<code>company_resolver</code>；replan 且已有实体则复用</li>
+          <li>Intent LLM（<code>intent_planner.v1</code>）：needs_research / focus / outline；无 router 则规则回退</li>
+          <li><code>needs_research=false</code>：写入 direct_answer，路由 finalize</li>
+          <li>否则编译 Framework→Procedure→Tasks；可选 goal 润色；replan 走 gap + replan_advice</li>
+        </ol>
+        <div class="io-grid">
+          <div class="io-box">
+            <strong>输入</strong>
+            <code>query</code>；可选 entity；replan 时 <code>replan_advice</code> / unanswered_aspects
+          </div>
+          <div class="io-box">
+            <strong>输出</strong>
+            entity、intent_solution、needs_research、plan、task_status、
+            framework/schema/cap/procedure、context
+          </div>
+        </div>
+      </div>
+
+      <div class="node-card" id="n-direct">
+        <h3>3.2 <code>finalize_direct_answer</code> <span class="tag tag-det">确定性</span></h3>
+        <p><strong>功能：</strong>非 research 短路或实体失败：固化 final_answer / report，进入 save_memory。</p>
+        <div class="io-grid">
+          <div class="io-box"><strong>输入</strong> intent_solution.direct_answer / entity_error</div>
+          <div class="io-box"><strong>输出</strong> final_answer、report、run_status、gate_action</div>
+        </div>
+      </div>
+
+      <div class="node-card" id="n-select">
+        <h3>3.3 <code>select_ready_tasks</code> <span class="tag tag-det">确定性</span></h3>
+        <p><strong>功能：</strong>按依赖选择下一个可执行任务。</p>
+        <p><strong>逻辑：</strong>deps 全 succeeded → 标 <code>ready</code> 并写入 <code>current_task_id</code>；
+          无就绪任务则走报告。</p>
+        <div class="io-grid">
+          <div class="io-box"><strong>输入</strong> plan.tasks、task_status</div>
+          <div class="io-box"><strong>输出</strong> current_task_id、task_status[ready]</div>
+        </div>
+      </div>
+
+      <div class="node-card" id="n-exec">
+        <h3>3.4 <code>execute_task</code> <span class="tag tag-det">工具 / Executor</span></h3>
+        <p><strong>功能：</strong>执行当前 ResearchTask；unsupported / blocked_no_capability 直接 BLOCKED，不假跑。</p>
+        <p><strong>逻辑：</strong>经 <code>BoundedExecutionEngine</code> 路由到
+          Research / Financial / Valuation / Analysis Executor；使用 FactTable 计算，不从 Evidence 文本正则取数。</p>
+        <div class="io-grid">
+          <div class="io-box">
+            <strong>输入</strong>
+            current_task、plan、requirement_schema、既有 facts/evidence
+          </div>
+          <div class="io-box">
+            <strong>输出</strong>
+            metadata.last_task_result（evidence/calcs/claims/peer_matrices）、
+            task_status running/blocked
+          </div>
+        </div>
+      </div>
+
+      <div class="node-card" id="n-merge">
+        <h3>3.5 <code>merge_task_result</code> <span class="tag tag-det">确定性</span></h3>
+        <p><strong>功能：</strong>合并账本；给 claims/calcs 盖章 <code>procedure_step_id</code> / <code>task_id</code>；
+          失败传播（procedure <code>propagate_blocked</code> + 依赖 skipped）。</p>
+        <p><strong>逻辑：</strong>禁止「有 capability 绑定却零产出」的假成功；更新 requirement 状态与 facts。</p>
+        <div class="io-grid">
+          <div class="io-box"><strong>输入</strong> last_task_result、ledgers、research_procedure</div>
+          <div class="io-box">
+            <strong>输出</strong>
+            evidence_ledger、calculations、claims、facts、更新后的 task_status
+          </div>
+        </div>
+      </div>
+
+      <div class="node-card" id="n-report">
+        <h3>3.6 <code>generate_report</code> <span class="tag tag-llm">条件 LLM</span></h3>
+        <p><strong>功能：</strong>生成结构化研究报告。</p>
+        <p><strong>逻辑：</strong></p>
+        <ul>
+          <li><strong>模板路径：</strong>有 research_procedure 时按 <code>execution_order</code> 分节
+            （claim 按 metadata.procedure_step_id 归档）</li>
+          <li><strong>LLM 路径：</strong>有 router 且证据足够 → Report Context + REPORT_PROMPT；
+            失败则回退模板；数字经 grounding 校验</li>
+        </ul>
+        <div class="io-grid">
+          <div class="io-box">
+            <strong>输入</strong>
+            plan、claims、evidence、calculations、facts、intent、research_procedure
+          </div>
+          <div class="io-box">
+            <strong>输出</strong>
+            report、可能更新的 claims、metadata.report_generator / context_report
+          </div>
+        </div>
+      </div>
+
+      <div class="node-card" id="n-verify">
+        <h3>3.7 <code>verify_report</code> <span class="tag tag-det">确定性</span></h3>
+        <p><strong>功能：</strong>校验 claim ↔ evidence / calculation 引用与数值一致性。</p>
+        <div class="io-grid">
+          <div class="io-box"><strong>输入</strong> claims、ledgers、plan.period</div>
+          <div class="io-box"><strong>输出</strong> verification（passed、issues、retryable_task_ids）</div>
+        </div>
+      </div>
+
+      <div class="node-card" id="n-gate">
+        <h3>3.8 <code>quality_gate</code> <span class="tag tag-llm">可选 LLM</span></h3>
+        <p><strong>功能：</strong>综合证据完整度、Procedure 完成度；有 router 时<strong>必须</strong>用
+          query + report 做 LLM 可回答性判断；replan 时写出 <code>replan_advice</code>。</p>
+        <p><strong>逻辑：</strong></p>
+        <ol>
+          <li>审计 schema / research / procedure → 写入 metadata（供 facts_coverage）</li>
+          <li>LLM Gate Context：优先 question + candidate_answer（budget 12000，可截断）</li>
+          <li><code>decide_quality_gate</code>；unsupported / critical_incomplete 硬覆盖仍保留</li>
+          <li>replan → 落 <code>replan_advice</code>（reason / aspects / suggested_retrieval_goals）回 resolve</li>
+        </ol>
+        <div class="io-grid">
+          <div class="io-box">
+            <strong>输入</strong>
+            query、report、verification、schema/cap/proc、facts_coverage
+          </div>
+          <div class="io-box">
+            <strong>输出</strong>
+            gate_action、replan_advice、unanswered_aspects、run_status、final_answer
+          </div>
+        </div>
+      </div>
+
+      <div class="node-card" id="n-memory">
+        <h3>3.9 <code>save_memory</code> <span class="tag tag-det">确定性</span></h3>
+        <p><strong>功能：</strong>将本次研究摘要写入 ResearchMemoryStore，供后续会话参考。</p>
+        <div class="io-grid">
+          <div class="io-box"><strong>输入</strong> entity、plan、task_status、context</div>
+          <div class="io-box"><strong>输出</strong> context.memory_context</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== CONTEXT MODEL ========== -->
+    <section id="ctx-model">
+      <h2>4. LLM Context 组装模型</h2>
+      <div class="mermaid">
+flowchart LR
+  State[FinancialAgentState] --> Src[ContextSource]
+  Caps[Tool whitelist / Registry] --> Src
+  Mem[Memory] --> Src
+  Policy[NodeContextPolicy] --> Engine[ContextBuilderEngine]
+  Src --> Engine
+  Providers[Slot Providers] --> Engine
+  Engine --> Items["ContextItem list\n按 priority 截断到 budget"]
+  Items --> UserMsg["USER message\n[type:id]\\n payload"]
+  Prompt[PromptTemplate.system] --> SysMsg[SYSTEM message]
+  SysMsg --> LLM[ModelRouter.achat]
+  UserMsg --> LLM
+      </div>
+      <p>序列化格式（每个 slot）：</p>
+      <pre><code>[requirement:requirement_schema]
+{"question_type":"...","requirements":[...]}
+
+[procedure:research_procedure]
+{"execution_order":[...],"steps":[...]}</code></pre>
+      <div class="callout warn">
+        Policy 声明 <code>forbidden</code> 的 slot 绝不会进入该节点 Context。
+        例如 Quality Gate <strong>禁止</strong> 原始 evidence / evidence_summary，
+        只给 facts_coverage + candidate_answer。
+      </div>
+      <table>
+        <thead>
+          <tr><th>节点</th><th>Policy</th><th>budget_chars</th><th>Prompt</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>resolve（意图方案）</td>
+            <td><code>INTENT_PLANNER_CONTEXT_POLICY</code></td>
+            <td>7000</td>
+            <td><code>intent_planner.v1</code></td>
+          </tr>
+          <tr>
+            <td>resolve（可选 goal 润色）</td>
+            <td><code>PLANNER_CONTEXT_POLICY</code></td>
+            <td>6000</td>
+            <td><code>planner.v4</code></td>
+          </tr>
+          <tr>
+            <td>generate_report</td>
+            <td><code>REPORT_CONTEXT_POLICY</code></td>
+            <td>16000</td>
+            <td><code>report.v2</code></td>
+          </tr>
+          <tr>
+            <td>quality_gate</td>
+            <td><code>QUALITY_GATE_CONTEXT_POLICY</code></td>
+            <td>12000</td>
+            <td><code>quality_gate.v3</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ========== INTENT CTX ========== -->
+    <section id="ctx-intent">
+      <h2>5. Intent Planner Context 组成</h2>
+      <p>SYSTEM：判断 needs_research；给出 question_type / focus_areas / research_outline；
+        不输出最终 ResearchPlan.tasks。replan 时读取 planning_history.replan_advice。</p>
+      <table>
+        <thead>
+          <tr><th>Slot</th><th>Required?</th><th>信息内容</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>question</code></td><td>必填</td>
+            <td>原始用户问题</td><td><code>state.query</code></td>
+          </tr>
+          <tr>
+            <td><code>entity</code> / <code>time_range</code></td><td>必填</td>
+            <td>主体、可比、分析区间</td><td>实体解析结果</td>
+          </tr>
+          <tr>
+            <td><code>research_capabilities</code></td><td>必填</td>
+            <td>原子能力目录摘要</td><td>Capability Registry</td>
+          </tr>
+          <tr>
+            <td><code>capabilities</code></td><td>必填</td>
+            <td>工具白名单</td><td>tool whitelist</td>
+          </tr>
+          <tr>
+            <td><code>planning_history</code></td><td>replan 时</td>
+            <td>replan_count、unanswered_aspects、<strong>replan_advice</strong>（reason + suggested_retrieval_goals）</td>
+            <td>quality_gate 写入</td>
+          </tr>
+        </tbody>
+      </table>
+      <p><strong>禁止：</strong>evidence、facts、calculations、candidate_answer、verification、procedure dump、memory。</p>
+    </section>
+
+    <!-- ========== REPORT CTX ========== -->
+    <section id="ctx-report">
+      <h2>6. Report Context 组成</h2>
+      <p>SYSTEM：资深分析师；数字只能来自 facts/calculations；证据不足写入 limitations。</p>
+      <table>
+        <thead>
+          <tr><th>Slot</th><th>Required?</th><th>信息内容</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>question</code></td><td>必填</td>
+            <td>用户问题</td><td>state.query</td>
+          </tr>
+          <tr>
+            <td><code>research_framework</code></td><td>必填</td>
+            <td>研究维度摘要</td><td>state.research_framework</td>
+          </tr>
+          <tr>
+            <td><code>requirement_schema</code></td><td>必填</td>
+            <td>字段需求</td><td>state.requirement_schema</td>
+          </tr>
+          <tr>
+            <td><code>facts</code></td><td>必填</td>
+            <td>最多 40 条 {ticker,metric,period,value,unit,source_evidence_id}</td>
+            <td>FactTable / state.facts（执行合并后）</td>
+          </tr>
+          <tr>
+            <td><code>calculations</code></td><td>条件必填</td>
+            <td>最多 12 条计算（focus 含财务/估值时必填）</td>
+            <td>Financial/Valuation Executor</td>
+          </tr>
+          <tr>
+            <td><code>plan_summary</code></td><td>必填</td>
+            <td>entity/period + tasks[{id,type,goal,status}]</td>
+            <td>state.plan + task_status</td>
+          </tr>
+          <tr>
+            <td><code>claims</code></td><td>可选</td>
+            <td>已有主张列表</td><td>claim_factory / research_executor</td>
+          </tr>
+          <tr>
+            <td><code>research_procedure</code></td><td>可选</td>
+            <td>步骤结构（引导分节）</td><td>state.research_procedure</td>
+          </tr>
+          <tr>
+            <td><code>capability_plan</code></td><td>可选</td>
+            <td>能力覆盖摘要</td><td>state.capability_plan</td>
+          </tr>
+          <tr>
+            <td><code>limitations</code></td><td>可选</td>
+            <td>warnings + 缺口</td><td>state.warnings / 完整性审计</td>
+          </tr>
+          <tr>
+            <td><code>evidence_summary</code></td><td>可选短摘要</td>
+            <td>id/source/doc/date（无长正文）</td>
+            <td>evidence_ledger</td>
+          </tr>
+        </tbody>
+      </table>
+      <p><strong>禁止：</strong>capabilities 目录、planning_history、candidate_answer、verification、retrieval、memory、tool、system。</p>
+      <div class="callout">
+        模板报告路径（无 LLM）同样消费 procedure：按 step 分节，不依赖本 Context。
+        LLM 路径应在 procedure skeleton 上组织语言；若模型重写 sections，可能丢失 step 结构。
+      </div>
+    </section>
+
+    <!-- ========== GATE CTX ========== -->
+    <section id="ctx-gate">
+      <h2>7. Quality Gate Context 组成</h2>
+      <p>SYSTEM（v3）：必须以 question + candidate_answer 判断是否答到用户问题；
+        输出 <code>{answered, unanswered_aspects, suggested_retrieval_goals, reason}</code>。</p>
+      <table>
+        <thead>
+          <tr><th>Slot</th><th>Required?</th><th>信息内容</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>question</code></td><td>必填（最高优先）</td>
+            <td>用户原问</td><td>state.query</td>
+          </tr>
+          <tr>
+            <td><code>candidate_answer</code></td><td>必填（次高优先）</td>
+            <td>报告 title/summary/sections/limitations</td><td>state.report</td>
+          </tr>
+          <tr>
+            <td><code>facts_coverage</code></td><td>必填</td>
+            <td>coverage、missing_fields、fact_count</td>
+            <td>审计后写入的 metadata.evidence_completeness</td>
+          </tr>
+          <tr>
+            <td><code>verification</code></td><td>必填</td>
+            <td>引用校验 JSON</td><td>state.verification</td>
+          </tr>
+          <tr>
+            <td>schema / capability / procedure</td><td>必填（可裁）</td>
+            <td>需求与步骤摘要</td><td>state；超预算时优先于 question/report 被丢弃</td>
+          </tr>
+        </tbody>
+      </table>
+      <p><strong>禁止：</strong>plan、原始 evidence、planning_history、memory、tool。</p>
+      <div class="callout">
+        replan 时 <code>suggested_retrieval_goals</code> + reason 写入 <code>state.replan_advice</code>，
+        经 <code>planning_history</code> 进入下一轮 Intent LLM。语义优先：LLM answered=true
+        不再被 coverage 强制翻盘；unsupported / procedure critical 硬约束仍可 override。
+      </div>
+    </section>
+
+    <!-- ========== ROUTING ========== -->
+    <section id="routing">
+      <h2>8. 条件边与 Gate 决策</h2>
+      <div class="mermaid">
+flowchart TD
+  Resolve[resolve_intent_entity] -->|needs_research false| Direct[finalize_direct_answer]
+  Resolve -->|needs_research true| Select[select_ready_tasks]
+  Direct --> Mem[save_memory]
+  Select -->|current_task_id| Exec[execute_task]
+  Select -->|无任务| Report[generate_report]
+  Merge[merge_task_result] -->|仍有就绪 pending| Select
+  Merge -->|否则| Report
+  Gate[quality_gate] -->|retry| Select
+  Gate -->|replan| Resolve
+  Gate -->|pass limited failed| Mem
+      </div>
+      <table>
+        <thead>
+          <tr><th>路由函数</th><th>条件</th><th>下一节点</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowspan="2"><code>route_after_resolve</code></td>
+            <td>entity_error / failed / needs_research=false</td>
+            <td>finalize_direct_answer</td>
+          </tr>
+          <tr>
+            <td>needs_research=true</td>
+            <td>select_ready_tasks</td>
+          </tr>
+          <tr>
+            <td rowspan="2"><code>route_after_select</code></td>
+            <td>有 current_task_id</td>
+            <td>execute_task</td>
+          </tr>
+          <tr>
+            <td>否则</td>
+            <td>generate_report</td>
+          </tr>
+          <tr>
+            <td rowspan="3"><code>route_after_gate</code></td>
+            <td>retry</td>
+            <td>select_ready_tasks</td>
+          </tr>
+          <tr>
+            <td>replan</td>
+            <td>resolve_intent_entity（带 replan_advice）</td>
+          </tr>
+          <tr>
+            <td>pass / limited / failed</td>
+            <td>save_memory → END</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Gate 动作语义</h3>
+      <ul>
+        <li><code>pass</code> — 验证通过且可回答；Procedure 无 critical_incomplete</li>
+        <li><code>retry</code> — 有可重试 verification issues</li>
+        <li><code>replan</code> — 可回答性缺口或 procedure 未完成；追加 gap_* method tasks</li>
+        <li><code>limited_answer</code> — 能力 unsupported / 阻塞 / replan 耗尽；仍输出降级报告</li>
+        <li><code>failed</code> — 硬失败（无实体/无证据等）</li>
+      </ul>
+    </section>
+
+    <section id="sequence">
+      <h2>9. 时序示意（投资价值类问题）</h2>
+      <div class="mermaid">
+sequenceDiagram
+  participant U as User
+  participant G as LangGraph
+  participant D as Deterministic Research
+  participant E as Executors
+  participant L as LLM
+
+  U->>G: query 分析贵州茅台投资价值
+  G->>D: resolve entity
+  opt model_router
+    G->>L: Intent Planner Context
+    L-->>G: intent_solution JSON
+  end
+  G->>D: compile_solution_to_plan Framework to Tasks
+  loop DAG ready tasks
+    G->>E: execute proc_step / proc_step__method
+    E-->>G: evidence facts calcs claims
+    G->>G: merge + stamp procedure_step_id
+  end
+  alt LLM report eligible
+    G->>L: Report Context
+    L-->>G: report JSON
+  else template
+    G->>G: procedure-driven sections
+  end
+  G->>G: verify_report
+  opt model_router
+    G->>L: Gate query plus report
+    L-->>G: answered / replan_advice
+  end
+  alt replan
+    G->>G: resolve again with replan_advice
+  else done
+    G-->>U: final_answer
+  end
+      </div>
+    </section>
+
+    <footer>
+      文档生成自当前代码树 · 相关实现：
+      <code>src/financial_agent/agent/graph.py</code> ·
+      <code>nodes.py</code> ·
+      <code>planner/intent_solution.py</code> ·
+      <code>context/node_policies.py</code> ·
+      <code>prompts/templates.py</code>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

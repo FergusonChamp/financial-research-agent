@@ -1,0 +1,13 @@
+.evidence-explorer {
+  display: flex;
+  gap: 10px;
+  overflow: auto;
+  padding: 10px 12px;
+  height: 100%;
+  align-items: flex-start;
+}
+
+.panel-empty {
+  padding: 20px 12px;
+  font-size: 13px;
+}

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Financial Research Agent — 逻辑链路审计</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a222c;
+      --border: #2d3a47;
+      --text: #e7ecf1;
+      --muted: #8b9aab;
+      --accent: #3d9cf0;
+      --ok: #3ecf8e;
+      --warn: #e6b84d;
+      --fail: #e86a6a;
+      --code: #c8d4e0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      padding: 2rem 2rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #15202b 0%, var(--bg) 100%);
+    }
+    header h1 { margin: 0 0 0.4rem; font-size: 1.55rem; font-weight: 650; }
+    header p { margin: 0.35rem 0 0; color: var(--muted); max-width: 72rem; }
+    .badge {
+      display: inline-block;
+      margin-top: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 650;
+      background: #1e3a4f;
+      color: #7ec4f5;
+      border: 1px solid #2d5a7a;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      padding: 0.85rem 2rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(15, 20, 25, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    nav a:hover { text-decoration: underline; }
+    main { padding: 1.5rem 2rem 4rem; max-width: 1100px; }
+    section { margin-bottom: 2.75rem; }
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 0.85rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { font-size: 1.05rem; margin: 1.4rem 0 0.6rem; color: #c5d3e0; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin: 0.85rem 0;
+    }
+    .mermaid {
+      background: #121820;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #222c38; color: #d7e2ee; font-weight: 600; }
+    td code, .panel code, li code, p code {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      color: var(--code);
+      font-size: 0.86em;
+    }
+    ul, ol { margin: 0.4rem 0 0.6rem 1.2rem; padding: 0; }
+    li { margin: 0.25rem 0; }
+    .tag {
+      display: inline-block;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-right: 0.25rem;
+    }
+    .tag-in { background: #1e3a4f; color: #7ec4f5; }
+    .tag-out { background: #1e3f34; color: #7ee0b0; }
+    .tag-route { background: #3f3520; color: #f0d07a; }
+    .muted { color: var(--muted); }
+    .io-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 800px) {
+      .io-grid { grid-template-columns: 1fr; }
+      main, header, nav { padding-left: 1rem; padding-right: 1rem; }
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem 2rem 2rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Financial Research Agent — 逻辑链路审计</h1>
+    <p>
+      基于当前代码（<code>graph.py</code> / <code>nodes.py</code> / <code>state.py</code> /
+      <code>context_builder.py</code>）整理的 Plan-Execute LangGraph 节点链路：
+      输入、输出、处理逻辑与流转方向。
+    </p>
+    <p class="muted">审计基准：Phase 1 Context Graph（删除 <code>load_memory</code>，引入 <code>AgentContext</code>）。</p>
+    <span class="badge">Phase 1 · 2026-08-02</span>
+  </header>
+
+  <nav>
+    <a href="#overview">总览</a>
+    <a href="#state">State</a>
+    <a href="#context">Context</a>
+    <a href="#flow">流转图</a>
+    <a href="#nodes">节点明细</a>
+    <a href="#routes">条件路由</a>
+    <a href="#executors">执行器路由</a>
+    <a href="#trace">Trace</a>
+    <a href="#ui">UI 投影</a>
+    <a href="#lifecycle">典型生命周期</a>
+    <a href="#acceptance">验收样例</a>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <h2>1. 总览</h2>
+      <div class="panel">
+        <p>
+          Agent 采用 <strong>Plan → Execute（循环）→ Report → Verify → Quality Gate</strong> 结构。
+          宿主（<code>runner</code> / <code>research_api</code>）组装依赖后调用
+          <code>build_financial_graph(...).compile()</code>，以
+          <code>FinancialAgentState</code> 为共享状态做节点间合并更新。
+        </p>
+        <ul>
+          <li><strong>图节点共 9 个</strong>（Phase1 已删除独立 <code>load_memory</code> 节点）</li>
+          <li><strong>固定边</strong>：START → resolve → create_plan → select → … → save_memory → END</li>
+          <li><strong>三处条件边</strong>：select 后 / merge 后 / quality_gate 后（执行环、retry、replan）</li>
+          <li><strong>Context 总线</strong>：Memory / Tools / RAG 描述经 <code>state.context</code>（AgentContext）在
+            <code>create_plan</code> / <code>execute_task</code> 注入；不再使用顶层 <code>memory_summary</code></li>
+        </ul>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>节点</th>
+            <th>阶段</th>
+            <th>一句话</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>resolve_intent_entity</code></td><td>感知</td><td>解析实体/期间，产出 ResearchIntentContext 写入 context</td></tr>
+          <tr><td>2</td><td><code>create_plan</code></td><td>规划</td><td>组装 AgentContext（含 Memory）后生成 ResearchPlan</td></tr>
+          <tr><td>3</td><td><code>select_ready_tasks</code></td><td>调度</td><td>按依赖选出下一个可执行任务</td></tr>
+          <tr><td>4</td><td><code>execute_task</code></td><td>执行</td><td>构建 task_context，路由到各 Executor</td></tr>
+          <tr><td>5</td><td><code>merge_task_result</code></td><td>执行</td><td>合并 Evidence/Calc/Claim，更新任务状态</td></tr>
+          <tr><td>6</td><td><code>generate_report</code></td><td>产出</td><td>LLM 或模板生成研究报告</td></tr>
+          <tr><td>7</td><td><code>verify_report</code></td><td>校验</td><td>Claim ↔ Evidence/Calculation 引用与数字校验</td></tr>
+          <tr><td>8</td><td><code>quality_gate</code></td><td>门控</td><td>pass / retry / replan / limited / failed + run_status</td></tr>
+          <tr><td>9</td><td><code>save_memory</code></td><td>收尾</td><td>持久化并回写 context.memory_context</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="state">
+      <h2>2. 共享状态 FinancialAgentState</h2>
+      <p class="muted">节点返回的 dict 会 merge 进状态；下表为业务侧关键字段（另含 BaseAgentState 的 query/output/metadata 等）。</p>
+      <table>
+        <thead>
+          <tr><th>字段</th><th>含义</th><th>主要写入节点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>query</code></td><td>用户问题</td><td>入口</td></tr>
+          <tr><td><code>intent</code></td><td>kind / focus_areas / compare_entities（镜像）</td><td>resolve_intent_entity</td></tr>
+          <tr><td><code>entity</code></td><td>主公司 name/ticker/…（镜像）</td><td>resolve_intent_entity</td></tr>
+          <tr><td><code>compare_entities</code></td><td>对比公司列表（镜像）</td><td>resolve_intent_entity</td></tr>
+          <tr><td><code>analysis_period</code></td><td>分析起止年 / horizon（镜像）</td><td>resolve_intent_entity</td></tr>
+          <tr><td><code>context</code></td><td>AgentContext：intent/memory/tool/retrieval/execution</td><td>resolve / create_plan / save_memory</td></tr>
+          <tr><td><code>plan</code></td><td>ResearchPlan（tasks + Phase1 扩展字段）</td><td>create_plan</td></tr>
+          <tr><td><code>task_status</code></td><td>task_id → pending/ready/running/succeeded/failed/skipped</td><td>create_plan / select / execute / merge / gate(retry)</td></tr>
+          <tr><td><code>current_task_id</code></td><td>当前执行任务</td><td>select / merge(清零)</td></tr>
+          <tr><td><code>evidence_ledger</code></td><td>证据账本</td><td>merge_task_result</td></tr>
+          <tr><td><code>calculations</code></td><td>计算结果</td><td>merge_task_result</td></tr>
+          <tr><td><code>claims</code></td><td>主张（含 numeric）</td><td>merge / generate_report</td></tr>
+          <tr><td><code>report</code></td><td>结构化报告</td><td>generate_report / quality_gate</td></tr>
+          <tr><td><code>verification</code></td><td>校验结果 + issues</td><td>verify_report</td></tr>
+          <tr><td><code>gate_action</code></td><td>pass/retry/replan/limited_answer/failed</td><td>quality_gate</td></tr>
+          <tr><td><code>run_status</code></td><td>completed / degraded / failed</td><td>resolve(失败) / quality_gate / runner 收尾</td></tr>
+          <tr><td><code>entity_error</code></td><td>实体解析错误</td><td>resolve_intent_entity</td></tr>
+          <tr><td><code>retry_count</code> / <code>replan_count</code></td><td>重试与重规划计数</td><td>quality_gate</td></tr>
+          <tr><td><code>unanswered_aspects</code></td><td>未覆盖焦点</td><td>quality_gate</td></tr>
+          <tr><td><code>warnings</code></td><td>过程警告</td><td>多节点追加</td></tr>
+          <tr><td><code>final_answer</code></td><td>渲染后的最终答复</td><td>quality_gate</td></tr>
+          <tr><td><code>node_domain_status</code></td><td>UI 域状态（retrieval/valuation/…）</td><td>多节点</td></tr>
+        </tbody>
+      </table>
+      <div class="panel">
+        <p><strong>Phase1 硬切换</strong>：删除顶层 <code>memory_summary</code>。
+          执行环仍保留 <code>entity</code> / <code>intent</code> / <code>plan</code> 等镜像字段，
+          由 resolve / create_plan 从 <code>context</code> 同步，避免一次性重写全部 Executor。</p>
+      </div>
+    </section>
+
+    <section id="context">
+      <h2>3. Context 总线（Phase1）</h2>
+      <h3>3.1 AgentContext</h3>
+      <table>
+        <thead>
+          <tr><th>字段</th><th>来源</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>intent_context</code></td><td><code>resolve_intent_entity</code> → <code>build_intent_context</code></td><td>完整意图：entities / requirements / horizon / question_type</td></tr>
+          <tr><td><code>memory_context</code></td><td><code>create_plan</code> 内联 <code>load_memory_context</code>；<code>save_memory</code> 回写</td><td>原 load_memory 能力，不再单独成图节点</td></tr>
+          <tr><td><code>tool_context</code></td><td><code>build_tool_context(whitelist)</code></td><td>能力目录快照；Provider 只选择 Planner 所需能力</td></tr>
+          <tr><td><code>retrieval_context</code></td><td><code>build_rag_context()</code> 静态目录</td><td>industry_rag / disclosure_rag / financial_statement_rag（映射现有 retrieval，无新后端）</td></tr>
+          <tr><td><code>execution_context</code></td><td>replan_count / unanswered_aspects / task_status 摘要</td><td>重规划与执行态提示</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.2 ResearchIntentContext</h3>
+      <div class="panel">
+        <ul>
+          <li><code>original_query</code>、<code>intent</code>（type / goal / question_type / focus_area）</li>
+          <li><code>entities</code> / <code>compare_entities</code> / <code>analysis_period.horizon</code></li>
+          <li><code>research_requirements</code>：need_financial_statement / need_valuation / need_industry_analysis / need_competitor_analysis / need_news</li>
+          <li><code>constraints</code>：用户偏好与答案格式</li>
+        </ul>
+      </div>
+
+      <h3>3.3 Policy-Driven Prompt Context</h3>
+      <div class="panel">
+        <p><code>ContextBuilderEngine</code> 是唯一组装引擎：按
+          <code>NodeContextPolicy</code> 调用可复用 <code>ContextProvider</code>，
+          执行 required/optional/forbidden 校验、priority 排序、预算控制与序列化。</p>
+        <ul>
+          <li>Planner / Reporter / Quality Gate 只有独立 Policy 和 PromptTemplate，不存在节点专用 Builder。</li>
+          <li>SYSTEM Prompt 仅来自 PromptTemplate；ContextItem 不允许使用 <code>system</code> 类型。</li>
+          <li>节点 metadata 只记录该次 LLM 实际消费的 items、预算、字符数和 prompt version。</li>
+          <li>Verifier 当前为规则引擎，不生成无人消费的 LLM Context。</li>
+        </ul>
+      </div>
+
+      <h3>3.4 ResearchTask 扩展字段</h3>
+      <table>
+        <thead>
+          <tr><th>新字段</th><th>兼容映射</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>task_id</code></td><td>默认 = <code>id</code></td></tr>
+          <tr><td><code>objective</code></td><td>默认 = <code>goal</code></td></tr>
+          <tr><td><code>dependencies</code></td><td>默认 = <code>depends</code></td></tr>
+          <tr><td><code>required_rag</code></td><td>如 competition → <code>industry_rag</code></td></tr>
+          <tr><td><code>expected_output</code></td><td>可由 metrics / completion 填充</td></tr>
+          <tr><td><code>input_context</code> / <code>priority</code></td><td>默认 <code>{}</code> / <code>0</code></td></tr>
+        </tbody>
+      </table>
+      <p class="muted"><code>_finalize_plan</code> / <code>annotate_task_fields</code> 在规划结束时补齐上述字段；
+        <code>required_tools</code> 仍映射现有工具名（financial_retrieval / financial_calculator）。</p>
+    </section>
+
+    <section id="flow">
+      <h2>4. 流转方向</h2>
+      <h3>4.1 主流程图</h3>
+      <div class="mermaid">
+flowchart TD
+  START([START]) --> R[resolve_intent_entity]
+  R --> P[create_plan]
+  P --> S[select_ready_tasks]
+
+  S -->|有 current_task_id| E[execute_task]
+  S -->|无就绪任务 / entity_error| G[generate_report]
+
+  E --> MR[merge_task_result]
+  MR -->|仍有可调度 pending| S
+  MR -->|任务耗尽或阻塞| G
+
+  G --> V[verify_report]
+  V --> Q[quality_gate]
+
+  Q -->|retry| S
+  Q -->|replan| P
+  Q -->|pass / limited / failed| SM[save_memory]
+  SM --> ENDN([END])
+
+  classDef sense fill:#1e3a4f,stroke:#3d9cf0,color:#e7ecf1
+  classDef plan fill:#2a3340,stroke:#8b9aab,color:#e7ecf1
+  classDef exec fill:#1e3f34,stroke:#3ecf8e,color:#e7ecf1
+  classDef out fill:#3f3520,stroke:#e6b84d,color:#e7ecf1
+  classDef gate fill:#3f2424,stroke:#e86a6a,color:#e7ecf1
+  class R sense
+  class P plan
+  class S,E,MR exec
+  class G,V out
+  class Q,SM gate
+      </div>
+
+      <h3>4.2 执行环（Plan-Execute 内环）</h3>
+      <div class="mermaid">
+flowchart LR
+  P[create_plan] --> S[select_ready_tasks]
+  S --> E[execute_task]
+  E --> MR[merge_task_result]
+  MR -->|deps 满足的 pending| S
+  MR -->|无更多可跑任务| RPT[generate_report…]
+      </div>
+
+      <h3>4.3 门控回流</h3>
+      <div class="mermaid">
+flowchart TD
+  Q[quality_gate] -->|gate_action=retry<br/>重置部分 task_status<br/>清空 calculations| S[select_ready_tasks]
+  Q -->|gate_action=replan<br/>replan_count++<br/>清空 report/verification| P[create_plan]
+  Q -->|其余终态| SM[save_memory]
+      </div>
+    </section>
+
+    <section id="nodes">
+      <h2>5. 节点明细：输入 / 输出 / 处理逻辑</h2>
+
+      <h3>5.1 <code>resolve_intent_entity</code></h3>
+      <div class="panel">
+        <div class="io-grid">
+          <div>
+            <span class="tag tag-in">输入</span>
+            <ul>
+              <li><code>query</code></li>
+              <li><code>entity</code>（可选 seed，会话预填）</li>
+              <li><code>warnings</code> / <code>node_domain_status</code></li>
+            </ul>
+          </div>
+          <div>
+            <span class="tag tag-out">输出</span>
+            <ul>
+              <li><code>context.intent_context</code>（ResearchIntentContext）</li>
+              <li>镜像：<code>entity</code> / <code>compare_entities</code> / <code>analysis_period</code> / <code>intent</code></li>
+              <li>成功：<code>entity_error=null</code>；失败：<code>entity_error</code> + <code>run_status=failed</code></li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>处理逻辑</strong></p>
+        <ol>
+          <li>若问题像代词追问且 seed 可用 → 复用 seed，不调公司解析。</li>
+          <li>否则调用工具 <code>company_resolver</code>（内部 <code>resolve_all</code> 支持多公司）。</li>
+          <li>解析失败且有 seed → fallback；否则标记 <code>entity_error</code> 并 <code>run_status=failed</code>。</li>
+          <li><code>infer_focus_areas</code> → <code>research_requirements</code> 布尔位；推断 <code>question_type</code> / <code>horizon</code>。</li>
+          <li><code>build_intent_context</code> 写入 <code>context.intent_context</code>，并 <code>sync_mirrors_from_intent_context</code>。</li>
+          <li><strong>不在此节点加载 memory</strong>（留给 create_plan）。</li>
+        </ol>
+      </div>
+
+      <h3>5.2 <code>create_plan</code></h3>
+      <div class="panel">
+        <div class="io-grid">
+          <div>
+            <span class="tag tag-in">输入</span>
+            <ul>
+              <li><code>context.intent_context</code>（及镜像 entity/intent/period）</li>
+              <li>内联加载 <code>memory_context</code>；注入 tool/retrieval 目录</li>
+              <li><code>unanswered_aspects</code>, <code>replan_count</code>, 旧 <code>plan</code>/<code>task_status</code></li>
+            </ul>
+          </div>
+          <div>
+            <span class="tag tag-out">输出</span>
+            <ul>
+              <li><code>context</code>（完整 AgentContext）</li>
+              <li><code>plan</code>（含 required_tools / required_rag / expected_output 等）</li>
+              <li><code>task_status</code>（新任务 pending；replan 时保留终态）</li>
+              <li><code>metadata.llm_called</code> / research_plan 标记</li>
+              <li>清空 <code>report</code> / <code>verification</code> / <code>gate_action</code></li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>处理逻辑</strong></p>
+        <ol>
+          <li><code>entity_error</code> → 空 plan，planning=skipped。</li>
+          <li><code>enrich_agent_context</code>：Memory + tools + RAG 目录写入 <code>state.context</code>。</li>
+          <li>Planner Policy 仅选择 question / intent / entity / period / capabilities，
+            由统一 ContextBuilderEngine 生成 USER context：
+            LLM 优先 → 失败则规则 <code>build_default_plan</code>（按 research_requirements）；有 unanswered 则 gap/replan。</li>
+          <li><code>ensure_focus_coverage</code> + <code>_finalize_plan</code> 补齐焦点任务与 Phase1 字段。</li>
+        </ol>
+      </div>
+
+      <h3>5.3 <code>select_ready_tasks</code></h3>
+      <div class="panel">
+        <div class="io-grid">
+          <div>
+            <span class="tag tag-in">输入</span>
+            <ul>
+              <li><code>plan.tasks</code>, <code>task_status</code></li>
+            </ul>
+          </div>
+          <div>
+            <span class="tag tag-out">输出</span>
+            <ul>
+              <li><code>current_task_id</code>（或 null）</li>
+              <li>将该任务标为 <code>ready</code></li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>处理逻辑</strong>：<code>BoundedExecutionEngine.ready_tasks</code> —— 依赖全部 succeeded 且自身 pending 的任务入队，取第一个。</p>
+        <p><span class="tag tag-route">路由</span> <code>route_after_select</code>：有 task → <code>execute_task</code>；否则（或 entity_error）→ <code>generate_report</code>。</p>
+      </div>
+
+      <h3>5.4 <code>execute_task</code></h3>
+      <div class="panel">
+        <div class="io-grid">
+          <div>
+            <span class="tag tag-in">输入</span>
+            <ul>
+              <li><code>current_task_id</code>, <code>plan</code></li>
+              <li><code>metadata.task_context</code>（本节点构建）</li>
+              <li>任务 <code>retrieval_filters</code>（优先于 state.entity）</li>
+              <li><code>evidence_ledger</code> / <code>claims</code></li>
+            </ul>
+          </div>
+          <div>
+            <span class="tag tag-out">输出</span>
+            <ul>
+              <li><code>task_status[task]=running</code></li>
+              <li><code>metadata.last_task_result</code> / <code>metadata.task_context</code></li>
+              <li><code>metadata.retrieval_request</code>（仅 retrieval/research）</li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>task_context 结构</strong></p>
+        <ul>
+          <li><code>task</code> / <code>objective</code> / <code>required_tools</code> / <code>required_rag</code></li>
+          <li><code>input_context</code> / <code>expected_output</code></li>
+          <li><code>entity</code> / <code>ticker</code>（尊重 retrieval_filters）</li>
+          <li><code>intent_context</code> / <code>retrieval_context</code> / <code>available_tools</code></li>
+        </ul>
+        <p><strong>处理逻辑</strong></p>
+        <ol>
+          <li>构建 task_context 写入 metadata；执行节点不构建 LLM Context。</li>
+          <li>retrieval/research：按 topic 生成 <code>search_query</code>（不再猜焦点）。</li>
+          <li><code>engine.execute_task</code> 仍走现有参数；若 <code>required_tools</code> 非空则优先 whitelist 校验。</li>
+        </ol>
+      </div>
+
+      <h3>5.5 <code>merge_task_result</code></h3>
+      <div class="panel">
+        <div class="io-grid">
+          <div>
+            <span class="tag tag-in">输入</span>
+            <ul>
+              <li><code>metadata.last_task_result</code></li>
+              <li>现有 ledger / task_status</li>
+            </ul>
+          </div>
+          <div>
+            <span class="tag tag-out">输出</span>
+            <ul>
+              <li>合并后的 <code>evidence_ledger</code> / <code>calculations</code> / <code>claims</code></li>
+              <li>succeeded/failed；失败则下游 depends → skipped</li>
+              <li>更新 <code>node_domain_status</code>（retrieval / financial_analysis / valuation）</li>
+              <li><code>current_task_id=null</code></li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>处理逻辑</strong>：EvidenceLedger.merge；失败级联跳过依赖任务；成功则对应域节点 done。</p>
+        <p><span class="tag tag-route">路由</span> <code>route_after_merge</code>：若仍存在 deps 满足的 pending → 回 <code>select_ready_tasks</code>；否则 → <code>generate_report</code>。</p>
+      </div>
+
+      <h3>5.6 <code>generate_report</code></h3>
+      <div class="panel">
+        <div class="io-grid">
+          <div>
+            <span class="tag tag-in">输入</span>
+            <ul>
+              <li><code>plan</code>, <code>query</code>, <code>intent</code></li>
+              <li>ledger：evidence / calculations / claims</li>
+              <li><code>warnings</code>, <code>task_status</code></li>
+            </ul>
+          </div>
+          <div>
+            <span class="tag tag-out">输出</span>
+            <ul>
+              <li><code>report</code>（sections/claims/limitations/status）</li>
+              <li>可能更新 <code>claims</code>（模板 grounding）</li>
+              <li><code>node_domain_status.report</code> = done|degraded</li>
+              <li><code>metadata.report_generator</code> / llm_called</li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>处理逻辑</strong>：有证据且（有计算或不需计算）时，Report Policy
+          选择 question / plan summary / evidence / calculations / claims / limitations，
+          PromptTemplate 提供独立 SYSTEM；失败或条件不足则模板；非 LLM 路径做
+          <code>ground_report_body</code>。</p>
+      </div>
+
+      <h3>5.7 <code>verify_report</code></h3>
+      <div class="panel">
+        <div class="io-grid">
+          <div>
+            <span class="tag tag-in">输入</span>
+            <ul>
+              <li>claims / evidence / calculations</li>
+              <li><code>plan.period</code>, <code>task_status</code>, <code>warnings</code></li>
+              <li>intent.focus → 是否 <code>require_calculations</code></li>
+            </ul>
+          </div>
+          <div>
+            <span class="tag tag-out">输出</span>
+            <ul>
+              <li><code>verification</code>：passed、issues、warning_codes、retryable_task_ids</li>
+              <li>verification 域状态 done|degraded|failed</li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>处理逻辑</strong>：<code>verify_claims</code> —— 缺证据/数字不一致等为硬错误；period_mismatch、valuation_incomplete、语义弱引用等为 soft warning（passed 可为 true）。</p>
+      </div>
+
+      <h3>5.8 <code>quality_gate</code></h3>
+      <div class="panel">
+        <div class="io-grid">
+          <div>
+            <span class="tag tag-in">输入</span>
+            <ul>
+              <li><code>verification</code>, <code>report</code>, ledger</li>
+              <li><code>retry_count</code> / <code>replan_count</code></li>
+              <li>intent + answerability（焦点是否覆盖）</li>
+            </ul>
+          </div>
+          <div>
+            <span class="tag tag-out">输出</span>
+            <ul>
+              <li><code>gate_action</code>, <code>run_status</code>, <code>final_answer</code></li>
+              <li>retry：重置任务状态、清空 calculations</li>
+              <li>replan：<code>unanswered_aspects</code>++，清 report/verification</li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>处理逻辑</strong></p>
+        <ol>
+          <li>有模型时，Quality Gate Policy 只选择 question / requirements /
+            candidate answer / verification / evidence summary 交给 LLM；失败或无模型时回退规则检查。</li>
+          <li><code>decide_quality_gate</code>：可 answerable 且 verification 过 → pass；可重试硬错 → retry；焦点缺口 → replan；否则 failed/limited。</li>
+          <li>终态：entity_error → failed；否则可能 completed / degraded（degraded ≠ 一定 quality_gate failed）。</li>
+        </ol>
+        <p><span class="tag tag-route">路由</span> <code>route_after_gate</code>：retry→select；replan→create_plan；else→save_memory。</p>
+      </div>
+
+      <h3>5.9 <code>save_memory</code></h3>
+      <div class="panel">
+        <div class="io-grid">
+          <div>
+            <span class="tag tag-in">输入</span>
+            <ul>
+              <li><code>entity.name</code>, <code>plan.period</code>, task ids</li>
+              <li>现有 <code>context</code></li>
+            </ul>
+          </div>
+          <div>
+            <span class="tag tag-out">输出</span>
+            <ul>
+              <li>更新后的 <code>context.memory_context</code></li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>处理逻辑</strong>：<code>save_research_context</code> 后 <code>load_memory_context</code> 回写 <code>context.memory_context</code>（不再写 <code>memory_summary</code>），图流转至 END。</p>
+      </div>
+    </section>
+
+    <section id="routes">
+      <h2>6. 条件路由决策表</h2>
+      <table>
+        <thead>
+          <tr><th>函数</th><th>条件</th><th>下一节点</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowspan="3"><code>route_after_select</code></td>
+            <td><code>entity_error</code> 或 <code>run_status==failed</code></td>
+            <td><code>generate_report</code></td>
+          </tr>
+          <tr>
+            <td><code>current_task_id</code> 有值</td>
+            <td><code>execute_task</code></td>
+          </tr>
+          <tr>
+            <td>否则</td>
+            <td><code>generate_report</code></td>
+          </tr>
+          <tr>
+            <td rowspan="2"><code>route_after_merge</code></td>
+            <td>存在 pending 且全部 depends ∈ succeeded（且不被 failed/skipped 阻塞）</td>
+            <td><code>select_ready_tasks</code></td>
+          </tr>
+          <tr>
+            <td>否则（含空 tasks）</td>
+            <td><code>generate_report</code></td>
+          </tr>
+          <tr>
+            <td rowspan="3"><code>route_after_gate</code></td>
+            <td><code>gate_action == retry</code></td>
+            <td><code>select_ready_tasks</code></td>
+          </tr>
+          <tr>
+            <td><code>gate_action == replan</code></td>
+            <td><code>create_plan</code></td>
+          </tr>
+          <tr>
+            <td>其余</td>
+            <td><code>save_memory</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="executors">
+      <h2>7. 执行器与任务类型（execute_task 内部）</h2>
+      <div class="mermaid">
+flowchart LR
+  T[ResearchTask.type] --> R{route_task_type}
+  R -->|retrieval / research| RE[ResearchExecutor<br/>financial_retrieval]
+  R -->|calculation / financial_analysis| FE[FinancialExecutor<br/>financial_calculator]
+  R -->|valuation| VE[ValuationExecutor<br/>PE/PB]
+  R -->|analysis| AE[AnalysisExecutor<br/>定性整理]
+  RE --> TR[TaskResult]
+  FE --> TR
+  VE --> TR
+  AE --> TR
+      </div>
+      <div class="panel">
+        <ul>
+          <li>工具白名单由 <code>DEFAULT_TOOL_WHITELIST</code> 约束；缺工具则任务失败。</li>
+          <li>检索 filters 中的 <code>topic</code>（competition / peer_compare / …）影响 query 与 A-share runtime 排序。</li>
+          <li>双公司对比：主公司 <code>financial_report</code> + 对比方 <code>financial_report_{ticker}</code>，计算任务 depends 双方。</li>
+          <li>Phase1 <strong>不重写</strong> Executor 内部算法；仅增强 task_context 与工具校验入口。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="trace">
+      <h2>8. Trace 增强（Phase1）</h2>
+      <p class="muted">每个节点 span 经 <code>_wrap</code> 统一追加下列字段（见 <code>nodes.py</code> <code>_TRACE_IO</code>）。</p>
+      <table>
+        <thead>
+          <tr><th>节点</th><th>input_context_keys</th><th>output_keys</th><th>llm_called</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>resolve_intent_entity</code></td>
+            <td><code>["query"]</code></td>
+            <td><code>["context","intent_context","entity"]</code></td>
+            <td>false</td>
+          </tr>
+          <tr>
+            <td><code>create_plan</code></td>
+            <td><code>["intent_context","memory_context","tool_context","retrieval_context"]</code></td>
+            <td><code>["research_plan","plan"]</code></td>
+            <td>看 planner.last_llm_called / metadata</td>
+          </tr>
+          <tr>
+            <td><code>execute_task</code></td>
+            <td><code>["task_context","available_tools","retrieval_context"]</code></td>
+            <td><code>["last_task_result"]</code></td>
+            <td>false（工具另有子 span）</td>
+          </tr>
+          <tr>
+            <td>其他</td>
+            <td>从约定表或 state 推导</td>
+            <td>节点输出键</td>
+            <td>report 按 generator；metadata.llm_called</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="ui">
+      <h2>9. UI / API 投影（Workspace）</h2>
+      <div class="panel">
+        <p><code>state_projector</code> 逻辑 DAG（与 LangGraph 节点名不同，面向前端）：</p>
+        <ul>
+          <li><strong>已删除</strong> UI 节点 <code>load_memory</code></li>
+          <li>边：<code>resolve_entity → planning → retrieval → financial_analysis → valuation → report → verification → quality_gate</code></li>
+          <li>会话 Memory 读写走 <code>context.memory_context</code>（runner / research_service / session_store）</li>
+        </ul>
+      </div>
+      <div class="mermaid">
+flowchart LR
+  RE[resolve_entity] --> PL[planning]
+  PL --> RT[retrieval]
+  RT --> FA[financial_analysis]
+  FA --> VA[valuation]
+  VA --> RP[report]
+  RP --> VF[verification]
+  VF --> QG[quality_gate]
+      </div>
+    </section>
+
+    <section id="lifecycle">
+      <h2>10. 典型生命周期（序列视角）</h2>
+      <div class="mermaid">
+sequenceDiagram
+  participant U as User / API
+  participant G as LangGraph
+  participant P as Planner / LLM
+  participant X as Executors / Tools
+  participant V as Verify / Gate
+
+  U->>G: query (+ session seed entity)
+  G->>G: resolve_intent_entity → context.intent_context
+  G->>P: create_plan（注入 memory/tool/retrieval context）
+  P-->>G: ResearchPlan + task_status + AgentContext
+
+  loop 直到无 ready 任务
+    G->>G: select_ready_tasks
+    G->>X: execute_task（task_context）
+    X-->>G: TaskResult
+    G->>G: merge_task_result
+  end
+
+  G->>P: generate_report (LLM or template)
+  G->>V: verify_report
+  G->>V: quality_gate
+
+  alt retry
+    V-->>G: 回 select_ready_tasks
+  else replan
+    V-->>G: 回 create_plan
+  else 终态
+    G->>G: save_memory → context.memory_context
+    G-->>U: final_answer + run_status
+  end
+      </div>
+
+      <div class="panel">
+        <p><strong>代码锚点</strong></p>
+        <ul>
+          <li>图装配：<code>src/financial_agent/agent/graph.py</code></li>
+          <li>节点实现：<code>src/financial_agent/agent/nodes.py</code></li>
+          <li>状态定义：<code>src/financial_agent/agent/state.py</code></li>
+          <li>AgentContext 标准化：<code>src/financial_agent/context/context_builder.py</code></li>
+          <li>Prompt Context Engine：<code>src/financial_agent/context/engine.py</code></li>
+          <li>Provider / Policy：<code>src/financial_agent/context/providers/</code> /
+            <code>src/financial_agent/context/node_policies.py</code></li>
+          <li>规划：<code>src/financial_agent/planner/planner.py</code></li>
+          <li>PromptTemplate：<code>src/financial_agent/prompts/templates.py</code></li>
+          <li>执行引擎：<code>src/financial_agent/executor/engine.py</code></li>
+          <li>UI 投影：<code>src/research_api/services/state_projector.py</code></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="acceptance">
+      <h2>11. 验收样例（茅台投资价值）</h2>
+      <div class="panel">
+        <p>Query：<code>分析贵州茅台未来三年投资价值</code></p>
+        <ul>
+          <li><code>intent.type</code> / <code>question_type</code> ≈ <code>investment_analysis</code></li>
+          <li><code>need_financial_statement</code> / <code>need_valuation</code> / <code>need_industry_analysis</code> = true</li>
+          <li><code>analysis_period.horizon</code> ≈ <code>3y</code></li>
+          <li>默认计划任务至少包含：<code>financial_report</code> → <code>financial_metrics</code> → <code>valuation</code></li>
+          <li>各 task 带 <code>required_tools</code>；计算/估值 task 带 <code>expected_output</code>（来自 metrics）</li>
+          <li>图节点集合<strong>不含</strong> <code>load_memory</code></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Phase 1 Context Graph 审计文档 · 打开本文件即可查看 Mermaid 渲染（需联网加载 CDN）。
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "dark",
+      securityLevel: "loose",
+      flowchart: { curve: "basis", htmlLabels: true },
+      sequence: { mirrorActors: false }
+    });
+  </script>
+</body>
+</html>

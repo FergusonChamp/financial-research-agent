@@ -1,0 +1,18 @@
+# 示例价目表（每 1K tokens 美元单价）
+# 用法：
+#   from agent_base.llm import TableCostEstimator
+#   estimator = TableCostEstimator.from_yaml("configs/models/prices.example.yaml")
+
+prices:
+  gpt-4o-mini:
+    prompt_per_1k: 0.00015
+    completion_per_1k: 0.0006
+    currency: USD
+  text-embedding-3-small:
+    prompt_per_1k: 0.00002
+    completion_per_1k: 0.0
+    currency: USD
+  qwen-plus:
+    prompt_per_1k: 0.0004
+    completion_per_1k: 0.0012
+    currency: USD

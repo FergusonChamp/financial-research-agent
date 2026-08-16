@@ -1,0 +1,15 @@
+id: financial-research
+name: Financial Research Agent
+version: 0.1.0
+owner: research
+description: 单公司金融研究 Plan-Execute Agent
+tags: [finance, research, plan-execute]
+capabilities: [research, calculation, report]
+model_alias: chat.default
+tool_whitelist:
+  - company_resolver
+  - financial_calculator
+  - financial_retrieval
+  - financial_data
+max_tasks: 8
+max_retries: 2

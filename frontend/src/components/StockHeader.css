@@ -1,0 +1,147 @@
+.stock-header {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) minmax(240px, 320px);
+  gap: 16px;
+  align-items: center;
+  padding: 0 16px;
+  background: linear-gradient(90deg, rgba(13, 21, 36, 0.98), rgba(7, 11, 20, 0.92));
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-block {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-red);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.brand-title {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.brand-sub {
+  font-size: 12px;
+}
+
+.entity-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ticker {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--accent-gold);
+  letter-spacing: 0.04em;
+}
+
+.entity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.entity-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pill {
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+  background: var(--bg-2);
+}
+
+.gold-pill {
+  border-color: rgba(212, 160, 23, 0.45);
+  color: var(--accent-gold);
+  background: var(--accent-gold-dim);
+}
+
+.status-block {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.status-dot.status-running {
+  background: var(--accent-red);
+  box-shadow: 0 0 0 0 rgba(225, 29, 46, 0.6);
+  animation: pulse-red 1.2s infinite;
+}
+
+.status-dot.status-completed {
+  background: var(--accent-green);
+}
+
+.status-dot.status-failed {
+  background: var(--accent-amber);
+}
+
+.status-dot.status-degraded {
+  background: var(--accent-amber);
+}
+
+.status-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.status-msg {
+  font-size: 12px;
+  max-width: 260px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes pulse-red {
+  0% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 46, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(225, 29, 46, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 46, 0);
+  }
+}
+
+@media (max-width: 900px) {
+  .stock-header {
+    grid-template-columns: 1fr;
+    padding: 10px 12px;
+    height: auto;
+    min-height: var(--header-h);
+  }
+
+  .status-block {
+    justify-content: flex-start;
+  }
+}

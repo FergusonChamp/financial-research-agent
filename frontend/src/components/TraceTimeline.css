@@ -1,0 +1,66 @@
+.trace-timeline-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+.trace-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-right: 1px solid var(--border);
+}
+
+.trace-step {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 7px 8px;
+  color: var(--text-1);
+}
+
+.trace-step:hover,
+.trace-step.active {
+  background: var(--bg-2);
+  border-color: var(--border-strong);
+}
+
+.trace-step .t {
+  color: var(--accent-gold);
+  font-size: 12px;
+}
+
+.trace-step .name {
+  font-size: 12px;
+}
+
+.trace-step .dur {
+  font-size: 11px;
+}
+
+.trace-step.status-failed .name {
+  color: var(--accent-amber);
+}
+
+.trace-step.status-running .name {
+  color: var(--accent-red);
+}
+
+@media (max-width: 900px) {
+  .trace-timeline-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .trace-timeline {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    max-height: 140px;
+  }
+}

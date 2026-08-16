@@ -1,0 +1,133 @@
+{
+  "experiment_id": "stage_c_recursive_ctx8000",
+  "label": "recursive s800/o100 k5",
+  "config": {
+    "experiment_id": "stage_c_recursive_ctx8000",
+    "chunk_strategy": "recursive",
+    "chunk_size": 800,
+    "chunk_overlap": 100,
+    "semantic_threshold": 0.8,
+    "parent_size": 2000,
+    "child_size": 500,
+    "child_overlap": 50,
+    "expand_parent_context": false,
+    "retrieval_strategy": "dense",
+    "top_k": 5,
+    "max_context_length": 8000,
+    "max_chunks": null,
+    "temperature": 0.0,
+    "max_tokens": null,
+    "model": "qwen-plus",
+    "rerank": false,
+    "collection_name": "rag_exp_recursive_s800_o100",
+    "skip_prepare": false,
+    "processed_docs_dir": "data/processed_documents"
+  },
+  "prepare": {
+    "status": "skipped",
+    "reason": "collection_exists",
+    "collection": "rag_exp_recursive_s800_o100"
+  },
+  "dataset_name": "langgraph_rag_benchmark",
+  "case_count": 5,
+  "aggregates": {
+    "recall_at_k": 1.0,
+    "precision_at_k": 0.6799999999999999,
+    "mrr": 0.6166666666666667,
+    "hit_rate": 1.0,
+    "keyword_coverage": 0.5,
+    "answer_length": 617.2,
+    "latency_ms": 2921.3716,
+    "recall": 1.0,
+    "precision": 0.6799999999999999,
+    "keyword": 0.5,
+    "latency": 2921.3716
+  },
+  "cases": [
+    {
+      "id": "001",
+      "question": "What is LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.8,
+        "mrr": 0.5,
+        "hit_rate": 1.0,
+        "keyword_coverage": 0.125,
+        "answer_length": 986.0,
+        "citation_accuracy": null,
+        "latency_ms": 4265.177,
+        "answer": "LangGraph is a low-level orchestration framework and runtime for building, managing, and deploying **long-running, stateful agents**. It enables fine-grained control to mix **deterministic, hand-coded steps** with **LLM-driven agentic steps** in a single graph, allowing bespoke agent behavior tailored to application needs.\n\nIt is inspired by Pregel and Apache Beam (for distributed computation) and draws its public interface from NetworkX (for graph operations). While built by LangChain Inc. and often used with LangChain components (e.g., models, tools), LangGraph can be used **independently of LangChain**.\n\nKey features include:\n- Precise control over agent workflows  \n- Support for **persistence**, enabling agents to resume after failures or long pauses  \n- Focus solely on **orchestration**, not prompt or architecture abstraction  \n\nIt is *not* a high-level agent library—users are expected to understand foundational agent components (e.g., models, tools) before using it."
+      }
+    },
+    {
+      "id": "002",
+      "question": "What is StateGraph in LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.2,
+        "mrr": 0.25,
+        "hit_rate": 1.0,
+        "keyword_coverage": 0.25,
+        "answer_length": 340.0,
+        "citation_accuracy": null,
+        "latency_ms": 2097.44,
+        "answer": "`StateGraph` is the main graph class in LangGraph, parameterized by a user-defined `State` object that defines the schema of the shared state accessible and modifiable by nodes in the graph. It accepts a `state_schema` argument on initialization—commonly a `TypedDict`, `Pydantic` model, or `dataclass`—to specify the \"shape\" of that state."
+      }
+    },
+    {
+      "id": "003",
+      "question": "What is a checkpointer in LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0,
+        "keyword_coverage": 1.0,
+        "answer_length": 733.0,
+        "citation_accuracy": null,
+        "latency_ms": 3267.4260000000004,
+        "answer": "A checkpointer in LangGraph is an object that saves snapshots (checkpoints) of the graph’s state at each **super-step**, organized into **threads**. It enables key capabilities such as:\n\n- **Persistence**  \n- **Human-in-the-loop workflows**  \n- **Time travel debugging**  \n- **Fault-tolerant execution**  \n- **Conversational memory**\n\nUnder the hood, checkpointers conform to the [`BaseCheckpointSaver`](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.base.BaseCheckpointSaver) interface. LangGraph provides several implementations — including the built-in `InMemorySaver` (from `langgraph-checkpoint`) for experimentation — with additional providers available as standalone, installable libraries."
+      }
+    },
+    {
+      "id": "004",
+      "question": "What is a LangGraph store used for?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.4,
+        "mrr": 0.3333333333333333,
+        "hit_rate": 1.0,
+        "keyword_coverage": 0.75,
+        "answer_length": 348.0,
+        "citation_accuracy": null,
+        "latency_ms": 1886.1079999999997,
+        "answer": "A LangGraph store is used for **cross-thread long-term memory**, enabling agents to persist information—such as user preferences, accumulated knowledge, or facts—across threads and beyond a single conversation. Unlike checkpointers (which save full graph state scoped to one thread), stores hold arbitrary key-value data accessible from any thread."
+      }
+    },
+    {
+      "id": "005",
+      "question": "What is Pregel in LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0,
+        "keyword_coverage": 0.375,
+        "answer_length": 679.0,
+        "citation_accuracy": null,
+        "latency_ms": 3090.707,
+        "answer": "In LangGraph, **Pregel** is the core runtime that implements the execution engine for graph-based applications. It combines **actors** (which read from and write to channels) and **channels** into a single application, organizing execution into steps following the **Pregel Algorithm** / **Bulk Synchronous Parallel (BSP)** model.\n\n`Pregel` is the class that powers LangGraph’s execution — compiling a `StateGraph` or using the `@entrypoint` decorator produces a `Pregel` instance that can be invoked with input.\n\nIt supports both high-level abstractions (like `StateGraph` and the Functional API) and low-level direct usage via `NodeBuilder`, channels, and manual configuration."
+      }
+    }
+  ]
+}

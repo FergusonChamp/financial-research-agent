@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Assistant · LangGraph RAG</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topnav" id="topnav"></header>
+    <div id="readyBanner" class="banner" hidden></div>
+    <main class="assistant-layout">
+      <section class="panel glass">
+        <h2>Conversation</h2>
+        <div class="kb-controls" id="kbControls">
+          <label class="field">Chunk strategy
+            <select id="chunkStrategy">
+              <option value="recursive">recursive</option>
+              <option value="semantic">semantic</option>
+              <option value="parent_child">parent_child</option>
+            </select>
+          </label>
+          <label class="field">Retrieval
+            <select id="retrievalStrategy">
+              <option value="dense" selected>dense</option>
+              <option value="bm25">bm25</option>
+              <option value="hybrid">hybrid</option>
+              <option value="multi_query">multi_query</option>
+              <option value="hyde">hyde</option>
+            </select>
+          </label>
+          <label class="field">Reranker
+            <select id="reranker">
+              <option value="passthrough" selected>passthrough</option>
+              <option value="dashscope">dashscope</option>
+            </select>
+          </label>
+          <label class="field">Top K
+            <input type="number" id="topK" min="1" max="20" value="5" />
+          </label>
+        </div>
+        <div id="chatLog" class="chat-log"></div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" type="text" placeholder="Ask your knowledge base…" autocomplete="off" />
+          <button id="sendBtn" type="submit">Send</button>
+        </form>
+        <p id="runStatus" class="run-status" hidden></p>
+        <div class="dev-panel" id="devPanel">
+          <div class="dev-grid">
+            <label class="field">Temperature
+              <input type="number" id="devTemp" min="0" max="2" step="0.1" value="0.2" />
+            </label>
+            <label class="field">Context length
+              <input type="number" id="devCtx" min="500" max="16000" step="100" value="4000" />
+            </label>
+            <label class="field">Expand parent context
+              <select id="devExpand">
+                <option value="auto">auto (parent_child)</option>
+                <option value="true">on</option>
+                <option value="false">off</option>
+              </select>
+            </label>
+            <label class="field">Timeline detail
+              <select id="devTrace">
+                <option value="nodes">primary stages</option>
+                <option value="full">all graph nodes</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+      <aside class="panel glass">
+        <h2>Agent execution</h2>
+        <ol id="timeline" class="timeline"></ol>
+        <h2 style="margin-top:1rem">Sources</h2>
+        <div id="chunks" class="chunks"></div>
+      </aside>
+    </main>
+    <footer class="footer" id="footer"></footer>
+  </div>
+  <script src="/static/common.js"></script>
+  <script src="/static/home.js"></script>
+</body>
+</html>

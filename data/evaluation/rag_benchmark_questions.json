@@ -1,0 +1,1090 @@
+{
+  "dataset_name": "langgraph_rag_benchmark",
+  "cases": [
+    {
+      "id": "001",
+      "question": "What is LangGraph?",
+      "reference_answer": "Trusted by companies shaping the future of agents—including Klarna, Uber, J.P. Morgan, and more—LangGraph is a low-level orchestration framework and runtime for building, managing, and deploying long-running, stateful agents. LangGraph gives you fine-grained control to mix deterministic, hand-coded steps with LLM-driven agentic steps in the same g…",
+      "expected_sources": [
+        "concepts/overview.md"
+      ],
+      "expected_keywords": [
+        "trusted",
+        "companies",
+        "shaping",
+        "future",
+        "agents",
+        "including",
+        "klarna",
+        "uber"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "002",
+      "question": "What is StateGraph in LangGraph?",
+      "reference_answer": "At its core, LangGraph models agent workflows as graphs. You define the behavior of your agents using three key components: 1. [`State`](#state): A shared data structure that represents the current snapshot of your application. It can be any data type, but is typically defined using a shared state schema. 2. [`Nodes`](#nodes): Functions that encod…",
+      "expected_sources": [
+        "concepts/graph-api.md"
+      ],
+      "expected_keywords": [
+        "its",
+        "core",
+        "langgraph",
+        "models",
+        "agent",
+        "workflows",
+        "graphs",
+        "define"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "003",
+      "question": "What is a checkpointer in LangGraph?",
+      "reference_answer": "A checkpointer saves a snapshot of graph state at each super-step, organized into **threads**. Compile a graph with a checkpointer to enable human-in-the-loop workflows, time travel debugging, fault-tolerant execution, and conversational memory. **Agent Server handles checkpointing automatically** When using the [Agent Server](/langsmith/agent-ser…",
+      "expected_sources": [
+        "how_to/checkpointers.md"
+      ],
+      "expected_keywords": [
+        "checkpointer",
+        "saves",
+        "snapshot",
+        "graph",
+        "state",
+        "each",
+        "super",
+        "step"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "004",
+      "question": "What is a LangGraph store used for?",
+      "reference_answer": "Stores let agents persist information across threads, including user preferences, accumulated knowledge, and facts that should survive beyond a single conversation. Unlike [checkpointers](/oss/python/langgraph/checkpointers), which save the full graph state scoped to one thread, stores hold arbitrary key-value data accessible from any thread. **Ag…",
+      "expected_sources": [
+        "how_to/stores.md"
+      ],
+      "expected_keywords": [
+        "stores",
+        "let",
+        "agents",
+        "persist",
+        "information",
+        "across",
+        "threads",
+        "including"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "005",
+      "question": "What is Pregel in LangGraph?",
+      "reference_answer": "[`Pregel`](https://reference.langchain.com/python/langgraph/pregel/main/Pregel) implements LangGraph's runtime, managing the execution of LangGraph applications. Compiling a [StateGraph](https://reference.langchain.com/python/langgraph/graph/state/StateGraph) or creating an [`@entrypoint`](https://reference.langchain.com/python/langgraph/func/entr…",
+      "expected_sources": [
+        "concepts/pregel.md"
+      ],
+      "expected_keywords": [
+        "pregel",
+        "https",
+        "reference",
+        "langchain",
+        "com",
+        "python",
+        "langgraph",
+        "main"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "006",
+      "question": "What is the Functional API in LangGraph?",
+      "reference_answer": "The **Functional API** allows you to add LangGraph's key features ([persistence](/oss/python/langgraph/persistence), [memory](/oss/python/langgraph/add-memory), [human-in-the-loop](/oss/python/langgraph/interrupts), and [streaming](/oss/python/langgraph/streaming)) to your applications with minimal changes to your existing code. It is designed to…",
+      "expected_sources": [
+        "concepts/functional-api.md"
+      ],
+      "expected_keywords": [
+        "functional",
+        "api",
+        "allows",
+        "add",
+        "langgraph",
+        "key",
+        "features",
+        "persistence"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "007",
+      "question": "What are workflows versus agents in LangGraph?",
+      "reference_answer": "This guide reviews common workflow and agent patterns. * Workflows have predetermined code paths and are designed to operate in a certain order. * Agents are dynamic and define their own processes and tool usage. LangGraph offers several benefits when building agents and workflows, including [persistence](/oss/python/langgraph/persistence), [strea…",
+      "expected_sources": [
+        "concepts/workflows-agents.md"
+      ],
+      "expected_keywords": [
+        "guide",
+        "reviews",
+        "common",
+        "workflow",
+        "agent",
+        "patterns",
+        "workflows",
+        "have"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "008",
+      "question": "How do I install LangGraph?",
+      "reference_answer": "To install the base LangGraph package: To use LangGraph you will usually want to access LLMs and define tools. You can do this however you see fit. One way to do this (which we will use in the docs) is to use [LangChain](/oss/python/langchain/overvi…",
+      "expected_sources": [
+        "tutorials/install.md"
+      ],
+      "expected_keywords": [
+        "install",
+        "base",
+        "langgraph",
+        "package",
+        "will",
+        "usually",
+        "want",
+        "access"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "easy"
+    },
+    {
+      "id": "009",
+      "question": "What is durable execution related to in LangGraph docs?",
+      "reference_answer": "请阅读同目录下的 [persistence.md](./persistence.md)。 - Canonical docs: https://docs.langchain.com/oss/python/langgraph/persistence - Historical path: https://docs.langchain.com/oss/python/langgraph/durable-execution 企业场景说明：持久化执行（断点续跑、故障恢复）与 Persistence / Checkpointer 为同一能力域。",
+      "expected_sources": [
+        "concepts/durable-execution.md"
+      ],
+      "expected_keywords": [
+        "persistence",
+        "canonical",
+        "docs",
+        "https",
+        "langchain",
+        "com",
+        "oss",
+        "python"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "010",
+      "question": "What is an interrupt in LangGraph?",
+      "reference_answer": "Interrupts allow you to pause graph execution at specific points and wait for external input before continuing. This enables human-in-the-loop patterns where you need external input to proceed. When an interrupt is triggered, LangGraph saves the graph state using its [persistence](/oss/python/langgraph/persistence) layer and waits indefinitely unt…",
+      "expected_sources": [
+        "how_to/interrupts.md"
+      ],
+      "expected_keywords": [
+        "interrupts",
+        "allow",
+        "pause",
+        "graph",
+        "execution",
+        "specific",
+        "points",
+        "wait"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "011",
+      "question": "What is short-term memory in LangGraph?",
+      "reference_answer": "AI applications need [memory](/oss/python/concepts/memory) to share context across multiple interactions. In LangGraph, you can add two types of memory: * [Add short-term memory](#add-short-term-memory) as a part of your agent's [state](/oss/python/langgraph/graph-api#state) to enable multi-turn conversations. * [Add long-term memory](#add-long-te…",
+      "expected_sources": [
+        "how_to/add-memory.md"
+      ],
+      "expected_keywords": [
+        "applications",
+        "need",
+        "memory",
+        "oss",
+        "python",
+        "concepts",
+        "share",
+        "context"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "012",
+      "question": "What is time travel in LangGraph?",
+      "reference_answer": "LangGraph supports time travel through [checkpoints](/oss/python/langgraph/checkpointers#checkpoints): * **[Replay](#replay)**: Retry from a prior checkpoint. * **[Fork](#fork)**: Branch from a prior checkpoint with modified state to explore an alternative path. Both work by resuming from a prior checkpoint. Nodes before the checkpoint are not re-…",
+      "expected_sources": [
+        "how_to/use-time-travel.md"
+      ],
+      "expected_keywords": [
+        "langgraph",
+        "supports",
+        "time",
+        "travel",
+        "through",
+        "checkpoints",
+        "oss",
+        "python"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "013",
+      "question": "What is a subgraph in LangGraph?",
+      "reference_answer": "This guide explains the mechanics of using subgraphs. A subgraph is a [graph](/oss/python/langgraph/graph-api#graphs) that is used as a [node](/oss/python/langgraph/graph-api#nodes) in another graph. Subgraphs are useful for: * Building [multi-agent systems](/oss/python/langchain/multi-agent) * Reusing a set of nodes in multiple graphs * Distribut…",
+      "expected_sources": [
+        "how_to/use-subgraphs.md"
+      ],
+      "expected_keywords": [
+        "guide",
+        "explains",
+        "mechanics",
+        "subgraphs",
+        "subgraph",
+        "graph",
+        "oss",
+        "python"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "014",
+      "question": "What does GRAPH_RECURSION_LIMIT mean?",
+      "reference_answer": "Your LangGraph [`StateGraph`](https://langchain-ai.github.io/langgraph/reference/graphs/#langgraph.graph.state.StateGraph) reached the maximum number of steps before hitting a stop condition. This is often due to an infinite loop caused by code like the example below: However, complex graphs may hit the default limit naturally. * If you are not ex…",
+      "expected_sources": [
+        "faq/errors/GRAPH_RECURSION_LIMIT.md"
+      ],
+      "expected_keywords": [
+        "langgraph",
+        "stategraph",
+        "https",
+        "langchain",
+        "github",
+        "reference",
+        "graphs",
+        "graph"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "easy"
+    },
+    {
+      "id": "015",
+      "question": "What does MISSING_CHECKPOINTER mean?",
+      "reference_answer": "You are attempting to use built-in LangGraph persistence without providing a checkpointer. This happens when a `checkpointer` is missing in the `compile()` method of [`StateGraph`](https://reference.langchain.com/python/langgraph/graph/state/StateGraph) or [`@entrypoint`](https://reference.langchain.com/python/langgraph/func/entrypoint). The follo…",
+      "expected_sources": [
+        "faq/errors/MISSING_CHECKPOINTER.md"
+      ],
+      "expected_keywords": [
+        "attempting",
+        "built",
+        "langgraph",
+        "persistence",
+        "without",
+        "providing",
+        "checkpointer",
+        "happens"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "easy"
+    },
+    {
+      "id": "016",
+      "question": "What is event streaming in LangGraph?",
+      "reference_answer": "Event streaming is the recommended in-process streaming model for most LangGraph application code. It returns a run stream object that can be consumed in multiple ways at the same time. To stream against a graph deployed behind an Agent Server, see the [LangSmith Streaming API](/langsmith/streaming). The streaming stack has two main layers: 1. **S…",
+      "expected_sources": [
+        "how_to/event-streaming.md"
+      ],
+      "expected_keywords": [
+        "event",
+        "streaming",
+        "recommended",
+        "process",
+        "model",
+        "most",
+        "langgraph",
+        "application"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "017",
+      "question": "What core benefits does LangGraph provide?",
+      "reference_answer": "Trusted by companies shaping the future of agents—including Klarna, Uber, J.P. Morgan, and more—LangGraph is a low-level orchestration framework and runtime for building, managing, and deploying long-running, stateful agents. LangGraph gives you fine-grained control to mix deterministic, hand-coded steps with LLM-driven agentic steps in the same graph, so you can build bespoke agents that behave…",
+      "expected_sources": [
+        "concepts/overview.md"
+      ],
+      "expected_keywords": [
+        "trusted",
+        "companies",
+        "shaping",
+        "future",
+        "agents",
+        "including",
+        "klarna",
+        "uber"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "018",
+      "question": "What is thinking in LangGraph about?",
+      "reference_answer": "When you build an agent with LangGraph, you will first break it apart into discrete steps called **nodes**. Then, you will describe the different decisions and transitions from each of your nodes. Finally, you connect nodes together through a shared **state** that each node can read from and write to. In this walkthrough, we'll guide you through t…",
+      "expected_sources": [
+        "concepts/thinking-in-langgraph.md"
+      ],
+      "expected_keywords": [
+        "when",
+        "build",
+        "agent",
+        "langgraph",
+        "will",
+        "first",
+        "break",
+        "apart"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "019",
+      "question": "What file configures a LangGraph application structure?",
+      "reference_answer": "A LangGraph application consists of one or more graphs, a configuration file (`langgraph.json`), a file that specifies dependencies, and an optional `.env` file that specifies environment variables. This guide shows a typical structure of an application and shows you how to provide the required con…",
+      "expected_sources": [
+        "how_to/application-structure.md"
+      ],
+      "expected_keywords": [
+        "langgraph",
+        "application",
+        "consists",
+        "one",
+        "more",
+        "graphs",
+        "configuration",
+        "file"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "easy"
+    },
+    {
+      "id": "020",
+      "question": "What is observability used for with LangGraph?",
+      "reference_answer": "Traces are a series of steps that your application takes to go from input to output. Each of these individual steps is represented by a run. You can use [LangSmith](https://smith.langchain.com?utm_source=docs\\&utm_medium=cta\\&utm_campaign=langsmith-signup\\&utm_content=oss-langgraph-observability) to visualize these execution steps. To use it, [ena…",
+      "expected_sources": [
+        "how_to/observability.md"
+      ],
+      "expected_keywords": [
+        "traces",
+        "series",
+        "steps",
+        "application",
+        "takes",
+        "input",
+        "output",
+        "each"
+      ],
+      "type": "conceptual",
+      "category": "concept",
+      "difficulty": "easy"
+    },
+    {
+      "id": "021",
+      "question": "How do checkpointers and stores differ for persistence?",
+      "reference_answer": "Persistence lets LangGraph applications keep useful information beyond a single graph run. It matters when an agent needs to continue a conversation, resume after an interruption, recover from a failure, or remember informat… A checkpointer saves a snapshot of graph state at each super-step, organized into **threads**. Compile a graph with a checkpointer to enable human-in-the-loop workflows, time travel debugging, fault-tolerant execution, and c…",
+      "expected_sources": [
+        "concepts/persistence.md",
+        "how_to/checkpointers.md"
+      ],
+      "expected_keywords": [
+        "persistence",
+        "lets",
+        "langgraph",
+        "applications",
+        "keep",
+        "useful",
+        "information",
+        "beyond"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "022",
+      "question": "How does checkpointing work with persistence?",
+      "reference_answer": "Persistence lets LangGraph applications keep useful information beyond a single graph run. It matters when an agent needs to continue a conversation, resume after an interruption, recover from a failure, or remember informat… A checkpointer saves a snapshot of graph state at each super-step, organized into **threads**. Compile a graph with a checkpointer to enable human-in-the-loop workflows, time travel debugging, fault-tolerant execution, and c…",
+      "expected_sources": [
+        "concepts/persistence.md",
+        "how_to/checkpointers.md"
+      ],
+      "expected_keywords": [
+        "persistence",
+        "lets",
+        "langgraph",
+        "applications",
+        "keep",
+        "useful",
+        "information",
+        "beyond"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "023",
+      "question": "How do interrupts enable human-in-the-loop with persistence?",
+      "reference_answer": "Interrupts allow you to pause graph execution at specific points and wait for external input before continuing. This enables human-in-the-loop patterns where you need external input to proceed. When an interrupt is triggered… Persistence lets LangGraph applications keep useful information beyond a single graph run. It matters when an agent needs to continue a conversation, resume after an interruption, recover from a failure, or remember informat…",
+      "expected_sources": [
+        "how_to/interrupts.md",
+        "concepts/persistence.md"
+      ],
+      "expected_keywords": [
+        "interrupts",
+        "allow",
+        "pause",
+        "graph",
+        "execution",
+        "specific",
+        "points",
+        "wait"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "024",
+      "question": "How do I add short-term and long-term memory?",
+      "reference_answer": "AI applications need [memory](/oss/python/concepts/memory) to share context across multiple interactions. In LangGraph, you can add two types of memory: * [Add short-term memory](#add-short-term-memory) as a part of your age… Persistence lets LangGraph applications keep useful information beyond a single graph run. It matters when an agent needs to continue a conversation, resume after an interruption, recover from a failure, or remember informat…",
+      "expected_sources": [
+        "how_to/add-memory.md",
+        "concepts/persistence.md"
+      ],
+      "expected_keywords": [
+        "applications",
+        "need",
+        "memory",
+        "oss",
+        "python",
+        "concepts",
+        "share",
+        "context"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "025",
+      "question": "When should I choose Graph API versus Functional API?",
+      "reference_answer": "LangGraph provides two different APIs to build agent workflows: the **Graph API** and the **Functional API**. Both APIs share the same underlying runtime and can be used together in the same application, but they are designe… At its core, LangGraph models agent workflows as graphs. You define the behavior of your agents using three key components: 1. [`State`](#state): A shared data structure that represents the current snapshot of your applicati…",
+      "expected_sources": [
+        "concepts/choosing-apis.md",
+        "concepts/graph-api.md"
+      ],
+      "expected_keywords": [
+        "langgraph",
+        "provides",
+        "two",
+        "different",
+        "apis",
+        "build",
+        "agent",
+        "workflows"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "026",
+      "question": "How does streaming relate to updates and values modes?",
+      "reference_answer": "import NostreamTagPy from '/snippets/code-samples/nostream-tag-py.mdx'; import NostreamTagJs from '/snippets/code-samples/nostream-tag-js.mdx'; For new applications, we recommend [event streaming](/oss/langgraph/event-streaming)—the typed-projection API introduced in LangGraph v1.2. Event streaming gives you separate iterators per projection (messages, values, subgraphs, output) so you can consum…",
+      "expected_sources": [
+        "how_to/streaming.md"
+      ],
+      "expected_keywords": [
+        "import",
+        "nostreamtagpy",
+        "snippets",
+        "code",
+        "samples",
+        "nostream",
+        "tag",
+        "mdx"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "medium"
+    },
+    {
+      "id": "027",
+      "question": "How do subgraphs help build multi-agent systems?",
+      "reference_answer": "This guide explains the mechanics of using subgraphs. A subgraph is a [graph](/oss/python/langgraph/graph-api#graphs) that is used as a [node](/oss/python/langgraph/graph-api#nodes) in another graph.… At its core, LangGraph models agent workflows as graphs. You define the behavior of your agents using three key components: 1. [`State`](#state): A shared data structure that represents the current s…",
+      "expected_sources": [
+        "how_to/use-subgraphs.md",
+        "concepts/graph-api.md"
+      ],
+      "expected_keywords": [
+        "guide",
+        "explains",
+        "mechanics",
+        "subgraphs",
+        "subgraph",
+        "graph",
+        "oss",
+        "python"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "028",
+      "question": "How does time travel use checkpoints to replay or fork?",
+      "reference_answer": "LangGraph supports time travel through [checkpoints](/oss/python/langgraph/checkpointers#checkpoints): * **[Replay](#replay)**: Retry from a prior checkpoint. * **[Fork](#fork)**: Branch from a prior checkpoint with modified… A checkpointer saves a snapshot of graph state at each super-step, organized into **threads**. Compile a graph with a checkpointer to enable human-in-the-loop workflows, time travel debugging, fault-tolerant execution, and c…",
+      "expected_sources": [
+        "how_to/use-time-travel.md",
+        "how_to/checkpointers.md"
+      ],
+      "expected_keywords": [
+        "langgraph",
+        "supports",
+        "time",
+        "travel",
+        "through",
+        "checkpoints",
+        "oss",
+        "python"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "029",
+      "question": "How does fault tolerance use retries in LangGraph?",
+      "reference_answer": "When a node fails—from a slow external API, a transient network error, or an unhandled exception—LangGraph gives you three composable mechanisms to respond: * [**Retries**](#retries) — automatically re-run failed attempts based on exception type and backoff settings * [**Timeouts**](#timeouts) — cap how long a single attempt may run * [**Error handling**](#error-handling) — run a recovery functio…",
+      "expected_sources": [
+        "concepts/fault-tolerance.md"
+      ],
+      "expected_keywords": [
+        "when",
+        "node",
+        "fails",
+        "slow",
+        "external",
+        "api",
+        "transient",
+        "network"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "medium"
+    },
+    {
+      "id": "030",
+      "question": "How does Pregel relate to compiling a StateGraph?",
+      "reference_answer": "[`Pregel`](https://reference.langchain.com/python/langgraph/pregel/main/Pregel) implements LangGraph's runtime, managing the execution of LangGraph applications. Compiling a [StateGraph](https://refe… At its core, LangGraph models agent workflows as graphs. You define the behavior of your agents using three key components: 1. [`State`](#state): A shared data structure that represents the current s…",
+      "expected_sources": [
+        "concepts/pregel.md",
+        "concepts/graph-api.md"
+      ],
+      "expected_keywords": [
+        "pregel",
+        "https",
+        "reference",
+        "langchain",
+        "com",
+        "python",
+        "langgraph",
+        "main"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "031",
+      "question": "What happens when interrupt() is called inside a node?",
+      "reference_answer": "Interrupts allow you to pause graph execution at specific points and wait for external input before continuing. This enables human-in-the-loop patterns where you need external input to proceed. When an interrupt is triggered, LangGraph saves the graph state using its [persistence](/oss/python/langgraph/persistence) layer and waits indefinitely until you resume execution. Interrupts work by callin…",
+      "expected_sources": [
+        "how_to/interrupts.md"
+      ],
+      "expected_keywords": [
+        "interrupts",
+        "allow",
+        "pause",
+        "graph",
+        "execution",
+        "specific",
+        "points",
+        "wait"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "medium"
+    },
+    {
+      "id": "032",
+      "question": "How do stores complement checkpointers across threads?",
+      "reference_answer": "Stores let agents persist information across threads, including user preferences, accumulated knowledge, and facts that should survive beyond a single conversation. Unlike [checkpointers](/oss/python… Persistence lets LangGraph applications keep useful information beyond a single graph run. It matters when an agent needs to continue a conversation, resume after an interruption, recover from a fail…",
+      "expected_sources": [
+        "how_to/stores.md",
+        "concepts/persistence.md"
+      ],
+      "expected_keywords": [
+        "stores",
+        "let",
+        "agents",
+        "persist",
+        "information",
+        "across",
+        "threads",
+        "including"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "033",
+      "question": "How do I get started quickly with a LangGraph calculator agent?",
+      "reference_answer": "This quickstart demonstrates how to build a calculator agent using the LangGraph Graph API or the Functional API. **Using an AI coding assistant?** * Install the [LangChain Docs MCP server](/use-these-docs) to give your agent access to up-to-date LangChain documentation and examples. * Install [LangChain Skills](https://github.com/langchain-ai/langchain-skills) to improve your agent's performance…",
+      "expected_sources": [
+        "tutorials/quickstart.md"
+      ],
+      "expected_keywords": [
+        "quickstart",
+        "demonstrates",
+        "how",
+        "build",
+        "calculator",
+        "agent",
+        "langgraph",
+        "graph"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "medium"
+    },
+    {
+      "id": "034",
+      "question": "What patterns does the agentic RAG tutorial build?",
+      "reference_answer": "In this tutorial we will build a [retrieval](/oss/python/langchain/retrieval) agent using LangGraph. LangChain offers built-in [agent](/oss/python/langchain/agents) implementations, implemented using [LangGraph](/oss/python/langgraph/overview) primitives. If deeper customization is required, agents can be implemented directly in LangGraph. This guide demonstrates an example implementation of a re…",
+      "expected_sources": [
+        "tutorials/agentic-rag.md"
+      ],
+      "expected_keywords": [
+        "tutorial",
+        "will",
+        "build",
+        "retrieval",
+        "oss",
+        "python",
+        "langchain",
+        "agent"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "medium"
+    },
+    {
+      "id": "035",
+      "question": "How does backward compatibility relate to persisted graph state?",
+      "reference_answer": "Software needs to change in production. New requirements, bug fixes, and refactors all eventually land in your graph code. Because LangGraph runs the latest deployed graph against state that has been… Persistence lets LangGraph applications keep useful information beyond a single graph run. It matters when an agent needs to continue a conversation, resume after an interruption, recover from a fail…",
+      "expected_sources": [
+        "reference/backward-compatibility.md",
+        "concepts/persistence.md"
+      ],
+      "expected_keywords": [
+        "software",
+        "needs",
+        "change",
+        "production",
+        "new",
+        "requirements",
+        "bug",
+        "fixes"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "036",
+      "question": "What causes INVALID_CHAT_HISTORY errors?",
+      "reference_answer": "This error is raised in the prebuilt [`create_agent`](https://reference.langchain.com/python/langchain/agents/factory/create_agent) when the `call_model` graph node receives a malformed list of messages. Specifically, it is malformed when there are `AIMessages` with `tool_calls` (LLM requesting to call a tool) that do not have a corresponding [`To…",
+      "expected_sources": [
+        "faq/errors/INVALID_CHAT_HISTORY.md"
+      ],
+      "expected_keywords": [
+        "error",
+        "raised",
+        "prebuilt",
+        "create_agent",
+        "https",
+        "reference",
+        "langchain",
+        "com"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "medium"
+    },
+    {
+      "id": "037",
+      "question": "What is INVALID_CONCURRENT_GRAPH_UPDATE about?",
+      "reference_answer": "A LangGraph [`StateGraph`](https://langchain-ai.github.io/langgraph/reference/graphs/#langgraph.graph.state.StateGraph) received concurrent updates to its state from multiple nodes to a state property that doesn't support it. One way this can occur is if you are using a [fanout](/oss/langgraph/use-graph-api#map-reduce-and-the-send-api) or other pa…",
+      "expected_sources": [
+        "faq/errors/INVALID_CONCURRENT_GRAPH_UPDATE.md"
+      ],
+      "expected_keywords": [
+        "langgraph",
+        "stategraph",
+        "https",
+        "langchain",
+        "github",
+        "reference",
+        "graphs",
+        "graph"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "medium"
+    },
+    {
+      "id": "038",
+      "question": "How does use-graph-api guide cover sequences and branches?",
+      "reference_answer": "This guide demonstrates the basics of LangGraph's Graph API. It walks through [state](#define-and-update-state), as well as composing common graph structures such as [sequences](#create-a-sequence-of-steps), [branches](#create-branches), and [loops](#create-and-control-loops). It also covers LangGraph's control features, including the [Send API](#map-reduce-and-the-send-api) for map-reduce workfl…",
+      "expected_sources": [
+        "how_to/use-graph-api.md"
+      ],
+      "expected_keywords": [
+        "guide",
+        "demonstrates",
+        "basics",
+        "langgraph",
+        "graph",
+        "api",
+        "walks",
+        "through"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "medium"
+    },
+    {
+      "id": "039",
+      "question": "How does the Functional API how-to add persistence features?",
+      "reference_answer": "The [**Functional API**](/oss/python/langgraph/functional-api) allows you to add LangGraph's key features ([persistence](/oss/python/langgraph/persistence), [memory](/oss/python/langgraph/add-memory)… The **Functional API** allows you to add LangGraph's key features ([persistence](/oss/python/langgraph/persistence), [memory](/oss/python/langgraph/add-memory), [human-in-the-loop](/oss/python/langgr…",
+      "expected_sources": [
+        "how_to/use-functional-api.md",
+        "concepts/functional-api.md"
+      ],
+      "expected_keywords": [
+        "functional",
+        "api",
+        "oss",
+        "python",
+        "langgraph",
+        "allows",
+        "add",
+        "key"
+      ],
+      "type": "relationship",
+      "category": "relationship",
+      "difficulty": "medium"
+    },
+    {
+      "id": "040",
+      "question": "What common error codes does the FAQ list for LangGraph?",
+      "reference_answer": "This page contains guides around resolving common errors you may find while building with LangChain and LangGraph. Errors referenced below will have an `lc_error_code` property corresponding to one of the below codes when they are thrown in code.",
+      "expected_sources": [
+        "faq/common-errors.md"
+      ],
+      "expected_keywords": [
+        "page",
+        "contains",
+        "guides",
+        "around",
+        "resolving",
+        "common",
+        "errors",
+        "may"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "medium"
+    },
+    {
+      "id": "041",
+      "question": "What JSON-serializable value can interrupt accept and how is it resumed with Command?",
+      "reference_answer": "Interrupts allow you to pause graph execution at specific points and wait for external input before continuing. This enables human-in-the-loop patterns where you need external input to proceed. When an interrupt is triggered, LangGraph saves the graph state using its [persistence](/oss/python/langgraph/persistence) layer and waits indefinitely until you resume execution. Interrupts work by calling the `interrupt()` function at any point in your graph nodes. The function accepts any JSON-seriali…",
+      "expected_sources": [
+        "how_to/interrupts.md"
+      ],
+      "expected_keywords": [
+        "interrupts",
+        "allow",
+        "pause",
+        "graph",
+        "execution",
+        "specific",
+        "points",
+        "wait"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "hard"
+    },
+    {
+      "id": "042",
+      "question": "How do thread_id, checkpointers, and interrupt payloads interact for HITL?",
+      "reference_answer": "Interrupts allow you to pause graph execution at specific points and wait for external input before continuing. This enables human-in-the-loop patterns where you need external input… A checkpointer saves a snapshot of graph state at each super-step, organized into **threads**. Compile a graph with a checkpointer to enable human-in-the-loop workflows, time travel… Persistence lets LangGraph applications keep useful information beyond a single graph run. It matters when an agent needs to continue a conversation, resume after an interruption, re…",
+      "expected_sources": [
+        "how_to/interrupts.md",
+        "how_to/checkpointers.md",
+        "concepts/persistence.md"
+      ],
+      "expected_keywords": [
+        "interrupts",
+        "allow",
+        "pause",
+        "graph",
+        "execution",
+        "specific",
+        "points",
+        "wait"
+      ],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "difficulty": "hard"
+    },
+    {
+      "id": "043",
+      "question": "Compare checkpointer vs store scope, memory type, and access patterns.",
+      "reference_answer": "Persistence lets LangGraph applications keep useful information beyond a single graph run. It matters when an agent needs to continue a conversation, resume after an interruption, re… Stores let agents persist information across threads, including user preferences, accumulated knowledge, and facts that should survive beyond a single conversation. Unlike [checkpoin… A checkpointer saves a snapshot of graph state at each super-step, organized into **threads**. Compile a graph with a checkpointer to enable human-in-the-loop workflows, time travel…",
+      "expected_sources": [
+        "concepts/persistence.md",
+        "how_to/stores.md",
+        "how_to/checkpointers.md"
+      ],
+      "expected_keywords": [
+        "persistence",
+        "lets",
+        "langgraph",
+        "applications",
+        "keep",
+        "useful",
+        "information",
+        "beyond"
+      ],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "difficulty": "hard"
+    },
+    {
+      "id": "044",
+      "question": "How do replay and fork time-travel differ when using checkpoints?",
+      "reference_answer": "LangGraph supports time travel through [checkpoints](/oss/python/langgraph/checkpointers#checkpoints): * **[Replay](#replay)**: Retry from a prior checkpoint. * **[Fork](#fork)**: Branch from a prior checkpoint with modified state to explore an alte… A checkpointer saves a snapshot of graph state at each super-step, organized into **threads**. Compile a graph with a checkpointer to enable human-in-the-loop workflows, time travel debugging, fault-tolerant execution, and conversational memory. **A…",
+      "expected_sources": [
+        "how_to/use-time-travel.md",
+        "how_to/checkpointers.md"
+      ],
+      "expected_keywords": [
+        "langgraph",
+        "supports",
+        "time",
+        "travel",
+        "through",
+        "checkpoints",
+        "oss",
+        "python"
+      ],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "difficulty": "hard"
+    },
+    {
+      "id": "045",
+      "question": "How do nodes, state, and edges compose a LangGraph workflow?",
+      "reference_answer": "At its core, LangGraph models agent workflows as graphs. You define the behavior of your agents using three key components: 1. [`State`](#state): A shared data structure that represents the current snapshot of your application. It can be any data ty… When you build an agent with LangGraph, you will first break it apart into discrete steps called **nodes**. Then, you will describe the different decisions and transitions from each of your nodes. Finally, you connect nodes together through a shared…",
+      "expected_sources": [
+        "concepts/graph-api.md",
+        "concepts/thinking-in-langgraph.md"
+      ],
+      "expected_keywords": [
+        "its",
+        "core",
+        "langgraph",
+        "models",
+        "agent",
+        "workflows",
+        "graphs",
+        "define"
+      ],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "difficulty": "hard"
+    },
+    {
+      "id": "046",
+      "question": "How should retries, timeouts, and error handlers compose for fault tolerance?",
+      "reference_answer": "When a node fails—from a slow external API, a transient network error, or an unhandled exception—LangGraph gives you three composable mechanisms to respond: * [**Retries**](#retries) — automatically re-run failed attempts based on exception type and backoff settings * [**Timeouts**](#timeouts) — cap how long a single attempt may run * [**Error handling**](#error-handling) — run a recovery function after all retries are exhausted Use [**`set_node…",
+      "expected_sources": [
+        "concepts/fault-tolerance.md"
+      ],
+      "expected_keywords": [
+        "when",
+        "node",
+        "fails",
+        "slow",
+        "external",
+        "api",
+        "transient",
+        "network"
+      ],
+      "type": "factual",
+      "category": "lookup",
+      "difficulty": "hard"
+    },
+    {
+      "id": "047",
+      "question": "How do event streaming projections differ from classic stream modes?",
+      "reference_answer": "Event streaming is the recommended in-process streaming model for most LangGraph application code. It returns a run stream object that can be consumed in multiple ways at the same time. To stream against a graph deployed behind an Agent Server, see… import NostreamTagPy from '/snippets/code-samples/nostream-tag-py.mdx'; import NostreamTagJs from '/snippets/code-samples/nostream-tag-js.mdx'; For new applications, we recommend [event streaming](/oss/langgraph/event-streaming)—the typed-projection…",
+      "expected_sources": [
+        "how_to/event-streaming.md",
+        "how_to/streaming.md"
+      ],
+      "expected_keywords": [
+        "event",
+        "streaming",
+        "recommended",
+        "process",
+        "model",
+        "most",
+        "langgraph",
+        "application"
+      ],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "difficulty": "hard"
+    },
+    {
+      "id": "048",
+      "question": "How do Graph API and Functional API share runtime while differing in style?",
+      "reference_answer": "LangGraph provides two different APIs to build agent workflows: the **Graph API** and the **Functional API**. Both APIs share the same underlying runtime and can be used together in… The **Functional API** allows you to add LangGraph's key features ([persistence](/oss/python/langgraph/persistence), [memory](/oss/python/langgraph/add-memory), [human-in-the-loop](/… At its core, LangGraph models agent workflows as graphs. You define the behavior of your agents using three key components: 1. [`State`](#state): A shared data structure that represe…",
+      "expected_sources": [
+        "concepts/choosing-apis.md",
+        "concepts/functional-api.md",
+        "concepts/graph-api.md"
+      ],
+      "expected_keywords": [
+        "langgraph",
+        "provides",
+        "two",
+        "different",
+        "apis",
+        "build",
+        "agent",
+        "workflows"
+      ],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "difficulty": "hard"
+    },
+    {
+      "id": "049",
+      "question": "What is the capital of Mars according to LangGraph?",
+      "reference_answer": "This question is outside the LangGraph knowledge base; no supporting documentation is available in data/knowledge_base/langgraph.",
+      "expected_sources": [],
+      "expected_keywords": [
+        "question",
+        "outside",
+        "langgraph",
+        "knowledge",
+        "base",
+        "supporting",
+        "documentation",
+        "available"
+      ],
+      "type": "negative",
+      "category": "negative",
+      "difficulty": "negative"
+    },
+    {
+      "id": "050",
+      "question": "How do I configure Kubernetes Ingress TLS for a Django Celery worker in LangGraph?",
+      "reference_answer": "This question is outside the LangGraph knowledge base; no supporting documentation is available in data/knowledge_base/langgraph.",
+      "expected_sources": [],
+      "expected_keywords": [
+        "question",
+        "outside",
+        "langgraph",
+        "knowledge",
+        "base",
+        "supporting",
+        "documentation",
+        "available"
+      ],
+      "type": "negative",
+      "category": "negative",
+      "difficulty": "negative"
+    },
+    {
+      "id": "051",
+      "question": "What is LangGraph official pricing for GPT-5 enterprise seats?",
+      "reference_answer": "This question is outside the LangGraph knowledge base; no supporting documentation is available in data/knowledge_base/langgraph.",
+      "expected_sources": [],
+      "expected_keywords": [
+        "question",
+        "outside",
+        "langgraph",
+        "knowledge",
+        "base",
+        "supporting",
+        "documentation",
+        "available"
+      ],
+      "type": "negative",
+      "category": "negative",
+      "difficulty": "negative"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "mt_ar_2024_rev",
+    "content": "2024年，公司实现营业总收入1741.44亿元，同比增长15.66%；归属于上市公司股东的净利润862.28亿元，同比增长15.38%。",
+    "metadata": {
+      "company": "贵州茅台",
+      "document_type": "annual_report",
+      "document": "贵州茅台2024年年度报告",
+      "source": "sample://moutai/2024/ar",
+      "page": 12,
+      "date": "2025-03-31",
+      "period": "2024"
+    }
+  },
+  {
+    "id": "mt_ar_2023_rev",
+    "content": "2023年，公司实现营业总收入1505.60亿元，同比增长18.04%；归属于上市公司股东的净利润747.34亿元，同比增长19.16%。",
+    "metadata": {
+      "company": "贵州茅台",
+      "document_type": "annual_report",
+      "document": "贵州茅台2023年年度报告",
+      "source": "sample://moutai/2023/ar",
+      "page": 10,
+      "date": "2024-03-28",
+      "period": "2023"
+    }
+  }
+]

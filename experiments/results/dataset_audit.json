@@ -1,0 +1,747 @@
+{
+  "kb_root": "C:\\Users\\Administrator\\Desktop\\My Agent\\LangGraph_RAG\\data\\knowledge_base\\langgraph",
+  "dataset_name": "langgraph_rag_benchmark",
+  "total": 51,
+  "valid_count": 51,
+  "invalid_count": 0,
+  "by_type": {
+    "conceptual": 16,
+    "factual": 15,
+    "relationship": 11,
+    "multi_hop": 6,
+    "negative": 3
+  },
+  "by_category": {
+    "concept": 16,
+    "lookup": 15,
+    "relationship": 11,
+    "multi_doc": 6,
+    "negative": 3
+  },
+  "source_coverage": {
+    "concepts/persistence.md": 8,
+    "how_to/checkpointers.md": 7,
+    "concepts/graph-api.md": 6,
+    "how_to/interrupts.md": 5,
+    "how_to/stores.md": 3,
+    "concepts/functional-api.md": 3,
+    "how_to/use-time-travel.md": 3,
+    "concepts/overview.md": 2,
+    "concepts/pregel.md": 2,
+    "how_to/add-memory.md": 2,
+    "how_to/use-subgraphs.md": 2,
+    "how_to/event-streaming.md": 2,
+    "concepts/thinking-in-langgraph.md": 2,
+    "concepts/choosing-apis.md": 2,
+    "how_to/streaming.md": 2,
+    "concepts/fault-tolerance.md": 2,
+    "concepts/workflows-agents.md": 1,
+    "tutorials/install.md": 1,
+    "concepts/durable-execution.md": 1,
+    "faq/errors/GRAPH_RECURSION_LIMIT.md": 1,
+    "faq/errors/MISSING_CHECKPOINTER.md": 1,
+    "how_to/application-structure.md": 1,
+    "how_to/observability.md": 1,
+    "tutorials/quickstart.md": 1,
+    "tutorials/agentic-rag.md": 1,
+    "reference/backward-compatibility.md": 1,
+    "faq/errors/INVALID_CHAT_HISTORY.md": 1,
+    "faq/errors/INVALID_CONCURRENT_GRAPH_UPDATE.md": 1,
+    "how_to/use-graph-api.md": 1,
+    "how_to/use-functional-api.md": 1,
+    "faq/common-errors.md": 1
+  },
+  "cases": [
+    {
+      "question_id": "001",
+      "valid": true,
+      "matched_sources": [
+        "concepts/overview.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "concepts/overview.md"
+      ]
+    },
+    {
+      "question_id": "002",
+      "valid": true,
+      "matched_sources": [
+        "concepts/graph-api.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "concepts/graph-api.md"
+      ]
+    },
+    {
+      "question_id": "003",
+      "valid": true,
+      "matched_sources": [
+        "how_to/checkpointers.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "how_to/checkpointers.md"
+      ]
+    },
+    {
+      "question_id": "004",
+      "valid": true,
+      "matched_sources": [
+        "how_to/stores.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "how_to/stores.md"
+      ]
+    },
+    {
+      "question_id": "005",
+      "valid": true,
+      "matched_sources": [
+        "concepts/pregel.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "concepts/pregel.md"
+      ]
+    },
+    {
+      "question_id": "006",
+      "valid": true,
+      "matched_sources": [
+        "concepts/functional-api.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "concepts/functional-api.md"
+      ]
+    },
+    {
+      "question_id": "007",
+      "valid": true,
+      "matched_sources": [
+        "concepts/workflows-agents.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "concepts/workflows-agents.md"
+      ]
+    },
+    {
+      "question_id": "008",
+      "valid": true,
+      "matched_sources": [
+        "tutorials/install.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "tutorials/install.md"
+      ]
+    },
+    {
+      "question_id": "009",
+      "valid": true,
+      "matched_sources": [
+        "concepts/durable-execution.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "concepts/durable-execution.md"
+      ]
+    },
+    {
+      "question_id": "010",
+      "valid": true,
+      "matched_sources": [
+        "how_to/interrupts.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "how_to/interrupts.md"
+      ]
+    },
+    {
+      "question_id": "011",
+      "valid": true,
+      "matched_sources": [
+        "how_to/add-memory.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "how_to/add-memory.md"
+      ]
+    },
+    {
+      "question_id": "012",
+      "valid": true,
+      "matched_sources": [
+        "how_to/use-time-travel.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "how_to/use-time-travel.md"
+      ]
+    },
+    {
+      "question_id": "013",
+      "valid": true,
+      "matched_sources": [
+        "how_to/use-subgraphs.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "how_to/use-subgraphs.md"
+      ]
+    },
+    {
+      "question_id": "014",
+      "valid": true,
+      "matched_sources": [
+        "faq/errors/GRAPH_RECURSION_LIMIT.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "faq/errors/GRAPH_RECURSION_LIMIT.md"
+      ]
+    },
+    {
+      "question_id": "015",
+      "valid": true,
+      "matched_sources": [
+        "faq/errors/MISSING_CHECKPOINTER.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "faq/errors/MISSING_CHECKPOINTER.md"
+      ]
+    },
+    {
+      "question_id": "016",
+      "valid": true,
+      "matched_sources": [
+        "how_to/event-streaming.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "how_to/event-streaming.md"
+      ]
+    },
+    {
+      "question_id": "017",
+      "valid": true,
+      "matched_sources": [
+        "concepts/overview.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "concepts/overview.md"
+      ]
+    },
+    {
+      "question_id": "018",
+      "valid": true,
+      "matched_sources": [
+        "concepts/thinking-in-langgraph.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "concepts/thinking-in-langgraph.md"
+      ]
+    },
+    {
+      "question_id": "019",
+      "valid": true,
+      "matched_sources": [
+        "how_to/application-structure.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "how_to/application-structure.md"
+      ]
+    },
+    {
+      "question_id": "020",
+      "valid": true,
+      "matched_sources": [
+        "how_to/observability.md"
+      ],
+      "issues": [],
+      "type": "conceptual",
+      "category": "concept",
+      "expected_sources": [
+        "how_to/observability.md"
+      ]
+    },
+    {
+      "question_id": "021",
+      "valid": true,
+      "matched_sources": [
+        "concepts/persistence.md",
+        "how_to/checkpointers.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "concepts/persistence.md",
+        "how_to/checkpointers.md"
+      ]
+    },
+    {
+      "question_id": "022",
+      "valid": true,
+      "matched_sources": [
+        "concepts/persistence.md",
+        "how_to/checkpointers.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "concepts/persistence.md",
+        "how_to/checkpointers.md"
+      ]
+    },
+    {
+      "question_id": "023",
+      "valid": true,
+      "matched_sources": [
+        "how_to/interrupts.md",
+        "concepts/persistence.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "how_to/interrupts.md",
+        "concepts/persistence.md"
+      ]
+    },
+    {
+      "question_id": "024",
+      "valid": true,
+      "matched_sources": [
+        "how_to/add-memory.md",
+        "concepts/persistence.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "how_to/add-memory.md",
+        "concepts/persistence.md"
+      ]
+    },
+    {
+      "question_id": "025",
+      "valid": true,
+      "matched_sources": [
+        "concepts/choosing-apis.md",
+        "concepts/graph-api.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "concepts/choosing-apis.md",
+        "concepts/graph-api.md"
+      ]
+    },
+    {
+      "question_id": "026",
+      "valid": true,
+      "matched_sources": [
+        "how_to/streaming.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "how_to/streaming.md"
+      ]
+    },
+    {
+      "question_id": "027",
+      "valid": true,
+      "matched_sources": [
+        "how_to/use-subgraphs.md",
+        "concepts/graph-api.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "how_to/use-subgraphs.md",
+        "concepts/graph-api.md"
+      ]
+    },
+    {
+      "question_id": "028",
+      "valid": true,
+      "matched_sources": [
+        "how_to/use-time-travel.md",
+        "how_to/checkpointers.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "how_to/use-time-travel.md",
+        "how_to/checkpointers.md"
+      ]
+    },
+    {
+      "question_id": "029",
+      "valid": true,
+      "matched_sources": [
+        "concepts/fault-tolerance.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "concepts/fault-tolerance.md"
+      ]
+    },
+    {
+      "question_id": "030",
+      "valid": true,
+      "matched_sources": [
+        "concepts/pregel.md",
+        "concepts/graph-api.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "concepts/pregel.md",
+        "concepts/graph-api.md"
+      ]
+    },
+    {
+      "question_id": "031",
+      "valid": true,
+      "matched_sources": [
+        "how_to/interrupts.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "how_to/interrupts.md"
+      ]
+    },
+    {
+      "question_id": "032",
+      "valid": true,
+      "matched_sources": [
+        "how_to/stores.md",
+        "concepts/persistence.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "how_to/stores.md",
+        "concepts/persistence.md"
+      ]
+    },
+    {
+      "question_id": "033",
+      "valid": true,
+      "matched_sources": [
+        "tutorials/quickstart.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "tutorials/quickstart.md"
+      ]
+    },
+    {
+      "question_id": "034",
+      "valid": true,
+      "matched_sources": [
+        "tutorials/agentic-rag.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "tutorials/agentic-rag.md"
+      ]
+    },
+    {
+      "question_id": "035",
+      "valid": true,
+      "matched_sources": [
+        "reference/backward-compatibility.md",
+        "concepts/persistence.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "reference/backward-compatibility.md",
+        "concepts/persistence.md"
+      ]
+    },
+    {
+      "question_id": "036",
+      "valid": true,
+      "matched_sources": [
+        "faq/errors/INVALID_CHAT_HISTORY.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "faq/errors/INVALID_CHAT_HISTORY.md"
+      ]
+    },
+    {
+      "question_id": "037",
+      "valid": true,
+      "matched_sources": [
+        "faq/errors/INVALID_CONCURRENT_GRAPH_UPDATE.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "faq/errors/INVALID_CONCURRENT_GRAPH_UPDATE.md"
+      ]
+    },
+    {
+      "question_id": "038",
+      "valid": true,
+      "matched_sources": [
+        "how_to/use-graph-api.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "how_to/use-graph-api.md"
+      ]
+    },
+    {
+      "question_id": "039",
+      "valid": true,
+      "matched_sources": [
+        "how_to/use-functional-api.md",
+        "concepts/functional-api.md"
+      ],
+      "issues": [],
+      "type": "relationship",
+      "category": "relationship",
+      "expected_sources": [
+        "how_to/use-functional-api.md",
+        "concepts/functional-api.md"
+      ]
+    },
+    {
+      "question_id": "040",
+      "valid": true,
+      "matched_sources": [
+        "faq/common-errors.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "faq/common-errors.md"
+      ]
+    },
+    {
+      "question_id": "041",
+      "valid": true,
+      "matched_sources": [
+        "how_to/interrupts.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "how_to/interrupts.md"
+      ]
+    },
+    {
+      "question_id": "042",
+      "valid": true,
+      "matched_sources": [
+        "how_to/interrupts.md",
+        "how_to/checkpointers.md",
+        "concepts/persistence.md"
+      ],
+      "issues": [],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "expected_sources": [
+        "how_to/interrupts.md",
+        "how_to/checkpointers.md",
+        "concepts/persistence.md"
+      ]
+    },
+    {
+      "question_id": "043",
+      "valid": true,
+      "matched_sources": [
+        "concepts/persistence.md",
+        "how_to/stores.md",
+        "how_to/checkpointers.md"
+      ],
+      "issues": [],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "expected_sources": [
+        "concepts/persistence.md",
+        "how_to/stores.md",
+        "how_to/checkpointers.md"
+      ]
+    },
+    {
+      "question_id": "044",
+      "valid": true,
+      "matched_sources": [
+        "how_to/use-time-travel.md",
+        "how_to/checkpointers.md"
+      ],
+      "issues": [],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "expected_sources": [
+        "how_to/use-time-travel.md",
+        "how_to/checkpointers.md"
+      ]
+    },
+    {
+      "question_id": "045",
+      "valid": true,
+      "matched_sources": [
+        "concepts/graph-api.md",
+        "concepts/thinking-in-langgraph.md"
+      ],
+      "issues": [],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "expected_sources": [
+        "concepts/graph-api.md",
+        "concepts/thinking-in-langgraph.md"
+      ]
+    },
+    {
+      "question_id": "046",
+      "valid": true,
+      "matched_sources": [
+        "concepts/fault-tolerance.md"
+      ],
+      "issues": [],
+      "type": "factual",
+      "category": "lookup",
+      "expected_sources": [
+        "concepts/fault-tolerance.md"
+      ]
+    },
+    {
+      "question_id": "047",
+      "valid": true,
+      "matched_sources": [
+        "how_to/event-streaming.md",
+        "how_to/streaming.md"
+      ],
+      "issues": [],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "expected_sources": [
+        "how_to/event-streaming.md",
+        "how_to/streaming.md"
+      ]
+    },
+    {
+      "question_id": "048",
+      "valid": true,
+      "matched_sources": [
+        "concepts/choosing-apis.md",
+        "concepts/functional-api.md",
+        "concepts/graph-api.md"
+      ],
+      "issues": [],
+      "type": "multi_hop",
+      "category": "multi_doc",
+      "expected_sources": [
+        "concepts/choosing-apis.md",
+        "concepts/functional-api.md",
+        "concepts/graph-api.md"
+      ]
+    },
+    {
+      "question_id": "049",
+      "valid": true,
+      "matched_sources": [],
+      "issues": [],
+      "type": "negative",
+      "category": "negative",
+      "expected_sources": []
+    },
+    {
+      "question_id": "050",
+      "valid": true,
+      "matched_sources": [],
+      "issues": [],
+      "type": "negative",
+      "category": "negative",
+      "expected_sources": []
+    },
+    {
+      "question_id": "051",
+      "valid": true,
+      "matched_sources": [],
+      "issues": [],
+      "type": "negative",
+      "category": "negative",
+      "expected_sources": []
+    }
+  ]
+}

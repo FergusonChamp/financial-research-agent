@@ -1,0 +1,6 @@
+routes:
+  chat.default:
+    provider: deepseek
+    model: deepseek-v4-pro
+    params:
+      temperature: 0.2

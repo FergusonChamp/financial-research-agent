@@ -1,0 +1,132 @@
+[
+  {
+    "id": "mt_ar_2024_rev",
+    "content": "2024年，公司实现营业总收入1741.44亿元，同比增长15.66%；归属于上市公司股东的净利润862.28亿元，同比增长15.38%。每股收益EPS：68.5元。",
+    "metadata": {
+      "company": "贵州茅台",
+      "document_type": "annual_report",
+      "document": "贵州茅台2024年年度报告",
+      "source": "sample://moutai/2024/ar",
+      "page": 12,
+      "date": "2025-03-31",
+      "period": "2024"
+    }
+  },
+  {
+    "id": "mt_ar_2023_rev",
+    "content": "2023年，公司实现营业总收入1505.60亿元，同比增长18.04%；归属于上市公司股东的净利润747.34亿元，同比增长19.16%。",
+    "metadata": {
+      "company": "贵州茅台",
+      "document_type": "annual_report",
+      "document": "贵州茅台2023年年度报告",
+      "source": "sample://moutai/2023/ar",
+      "page": 10,
+      "date": "2024-03-28",
+      "period": "2023"
+    }
+  },
+  {
+    "id": "mt_ar_2022_rev",
+    "content": "2022年，公司实现营业总收入1275.50亿元；归属于上市公司股东的净利润627.20亿元。",
+    "metadata": {
+      "company": "贵州茅台",
+      "document_type": "annual_report",
+      "document": "贵州茅台2022年年度报告",
+      "source": "sample://moutai/2022/ar",
+      "page": 9,
+      "date": "2023-03-30",
+      "period": "2022"
+    }
+  },
+  {
+    "id": "mt_ar_2021_rev",
+    "content": "2021年，公司实现营业总收入1061.90亿元；归属于上市公司股东的净利润524.60亿元。",
+    "metadata": {
+      "company": "贵州茅台",
+      "document_type": "annual_report",
+      "document": "贵州茅台2021年年度报告",
+      "source": "sample://moutai/2021/ar",
+      "page": 8,
+      "date": "2022-03-31",
+      "period": "2021"
+    }
+  },
+  {
+    "id": "mt_ann_channel",
+    "content": "公司持续优化直销与经销渠道结构，加强品牌与系列酒协同，并提示宏观消费、政策与竞争可能带来的经营波动风险。",
+    "metadata": {
+      "company": "贵州茅台",
+      "document_type": "announcement",
+      "document": "关于市场与渠道建设的公告",
+      "source": "sample://moutai/2024/ann-01",
+      "page": 1,
+      "date": "2024-08-15",
+      "period": "2024"
+    }
+  },
+  {
+    "id": "mt_market_2024",
+    "content": "市场快照：股价：1526.0元；每股收益EPS：68.5元；每股净资产BPS：210.0元；同业PE：28.0；同业PB：8.5。",
+    "metadata": {
+      "company": "贵州茅台",
+      "document_type": "announcement",
+      "document": "贵州茅台市场估值快照",
+      "source": "sample://moutai/2024/market",
+      "page": 1,
+      "date": "2024-12-31",
+      "period": "2024"
+    }
+  },
+  {
+    "id": "catl_ar_2024_rev",
+    "content": "2024年，公司实现营业总收入3620.00亿元；归属于上市公司股东的净利润507.00亿元。每股收益EPS：11.5元。",
+    "metadata": {
+      "company": "宁德时代",
+      "document_type": "annual_report",
+      "document": "宁德时代2024年年度报告",
+      "source": "sample://catl/2024/ar",
+      "page": 8,
+      "date": "2025-03-20",
+      "period": "2024"
+    }
+  },
+  {
+    "id": "catl_ar_2023_rev",
+    "content": "2023年，公司实现营业总收入4009.20亿元；归属于上市公司股东的净利润441.20亿元。",
+    "metadata": {
+      "company": "宁德时代",
+      "document_type": "annual_report",
+      "document": "宁德时代2023年年度报告",
+      "source": "sample://catl/2023/ar",
+      "page": 7,
+      "date": "2024-03-15",
+      "period": "2023"
+    }
+  },
+  {
+    "id": "catl_ar_2022_rev",
+    "content": "2022年，公司实现营业总收入3285.90亿元；归属于上市公司股东的净利润307.30亿元。",
+    "metadata": {
+      "company": "宁德时代",
+      "document_type": "annual_report",
+      "document": "宁德时代2022年年度报告",
+      "source": "sample://catl/2022/ar",
+      "page": 6,
+      "date": "2023-03-10",
+      "period": "2022"
+    }
+  },
+  {
+    "id": "catl_market_2024",
+    "content": "市场快照：股价：265.0元；每股收益EPS：11.5元；每股净资产BPS：55.0元；同业PE：22.0；同业PB：4.2。",
+    "metadata": {
+      "company": "宁德时代",
+      "document_type": "announcement",
+      "document": "宁德时代市场估值快照",
+      "source": "sample://catl/2024/market",
+      "page": 1,
+      "date": "2024-12-31",
+      "period": "2024"
+    }
+  }
+]

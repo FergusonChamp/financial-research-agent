@@ -1,0 +1,40 @@
+.summary-card {
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  background: linear-gradient(135deg, rgba(212, 160, 23, 0.08), rgba(13, 21, 36, 0.9));
+  padding: 12px 14px;
+}
+
+.summary-title {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.summary-grid .k {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-bottom: 4px;
+}
+
+.summary-grid .v {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.confidence {
+  color: var(--accent-gold);
+}
+
+@media (max-width: 800px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

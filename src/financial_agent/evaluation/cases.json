@@ -1,0 +1,100 @@
+[
+  {
+    "id": "moutai_investment_value",
+    "query": "分析贵州茅台未来投资价值",
+    "expected_entity": "贵州茅台",
+    "expected_ticker": "600519",
+    "expected_task_types": ["retrieval", "calculation", "valuation"],
+    "topics": ["valuation", "growth"],
+    "required_metrics": ["revenue_growth", "cagr", "pe", "pb"],
+    "min_evidence": 1,
+    "min_calculations": 2,
+    "require_numeric_claims": true
+  },
+  {
+    "id": "moutai_three_years",
+    "query": "分析贵州茅台最近三年投资价值",
+    "expected_entity": "贵州茅台",
+    "expected_period_contains": "202",
+    "topics": ["valuation", "growth"],
+    "required_metrics": ["revenue_growth", "cagr"],
+    "min_evidence": 1,
+    "min_calculations": 2,
+    "require_numeric_claims": true
+  },
+  {
+    "id": "catl_growth",
+    "query": "分析宁德时代近三年营收增长趋势",
+    "expected_entity": "宁德时代",
+    "expected_ticker": "300750",
+    "topics": ["growth"],
+    "required_metrics": ["revenue_growth", "cagr"],
+    "min_calculations": 1,
+    "require_numeric_claims": true
+  },
+  {
+    "id": "moutai_profitability",
+    "query": "分析贵州茅台近三年盈利能力与现金流",
+    "expected_entity": "贵州茅台",
+    "expected_ticker": "600519",
+    "topics": ["profitability"],
+    "required_metrics": ["net_margin", "gross_margin", "roe", "ocf"],
+    "min_evidence": 1,
+    "min_calculations": 1,
+    "require_numeric_claims": true
+  },
+  {
+    "id": "moutai_wuliangye_peer",
+    "query": "比较贵州茅台和五粮液近三年盈利能力差异",
+    "expected_entity": "贵州茅台",
+    "expected_ticker": "600519",
+    "topics": ["peer_comparison", "profitability"],
+    "required_metrics": ["gross_margin", "net_margin", "roe"],
+    "compare_tickers": ["000858"],
+    "min_evidence": 2,
+    "min_calculations": 2,
+    "require_numeric_claims": true
+  },
+  {
+    "id": "moutai_competition",
+    "query": "分析贵州茅台竞争格局",
+    "expected_entity": "贵州茅台",
+    "expected_ticker": "600519",
+    "topics": ["competition"],
+    "min_evidence": 1,
+    "require_peer_matrix": true
+  },
+  {
+    "id": "catl_competition",
+    "query": "分析宁德时代竞争格局与同行对照",
+    "expected_entity": "宁德时代",
+    "expected_ticker": "300750",
+    "topics": ["competition"],
+    "min_evidence": 1,
+    "require_peer_matrix": true
+  },
+  {
+    "id": "cmb_valuation",
+    "query": "分析招商银行估值水平",
+    "expected_entity": "招商银行",
+    "expected_ticker": "600036",
+    "topics": ["valuation"],
+    "required_metrics": ["pe", "pb"],
+    "min_calculations": 1
+  },
+  {
+    "id": "unknown_peer_gap",
+    "query": "比较贵州茅台和未知公司XYZ近三年盈利能力",
+    "expected_entity": "贵州茅台",
+    "topics": ["peer_comparison"],
+    "expect_limited_or_unanswered": true
+  },
+  {
+    "id": "bank_metrics_gap",
+    "query": "分析招商银行不良贷款率与资本充足率",
+    "expected_entity": "招商银行",
+    "expected_ticker": "600036",
+    "topics": ["bank_metrics"],
+    "expect_source_limitation": true
+  }
+]

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Financial Research Agent — 测试报告</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2933;
+    --muted: #5b6572;
+    --line: #e5e9ef;
+    --card: #f7f9fb;
+    --accent: #0b6e4f;
+    --accent-soft: #e8f5ef;
+    --ok: #0b6e4f;
+    --warn: #9a6b00;
+    --bad: #a32020;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.7;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 1rem; margin-bottom: 2rem; }
+  header h1 { margin: 0 0 .35rem; font-size: 1.7rem; letter-spacing: .5px; }
+  header p { margin: 0; color: var(--muted); font-size: .95rem; }
+  h2 { font-size: 1.25rem; margin: 2.4rem 0 1rem; padding-left: .65rem; border-left: 4px solid var(--accent); }
+  h3 { font-size: 1.05rem; margin: 1.4rem 0 .6rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { border: 1px solid var(--line); padding: .5rem .65rem; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 600; }
+  code {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: .86em;
+    background: #eef1f4;
+    padding: .1rem .35rem;
+    border-radius: 4px;
+  }
+  .metric { text-align: center; }
+  .metric .num { font-size: 1.9rem; font-weight: 700; color: var(--accent); }
+  .metric .lbl { color: var(--muted); font-size: .85rem; }
+  .metrics { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0; }
+  .metrics .metric { flex: 1 1 120px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1rem .5rem; }
+  .tag {
+    display: inline-block;
+    border-radius: 999px;
+    padding: .1rem .6rem;
+    font-size: .82rem;
+    margin-right: .35rem;
+    margin-bottom: .3rem;
+  }
+  .tag.ok { background: var(--accent-soft); color: var(--ok); }
+  .tag.warn { background: #fbf3e0; color: var(--warn); }
+  .tag.bad { background: #fbe9e9; color: var(--bad); }
+  .flow { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .5rem 0; }
+  .flow .step { background: #eef1f4; color: var(--fg); border-radius: 8px; padding: .3rem .6rem; font-size: .86rem; }
+  .flow .arrow { color: var(--muted); }
+  .kv { margin-bottom: .5rem; }
+  .kv b { color: var(--accent); }
+  ul.tight { margin: .4rem 0; padding-left: 1.2rem; }
+  ul.tight li { margin-bottom: .25rem; }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Financial Research Agent — 测试报告</h1>
+  <p>证明该系统不是简单调用 API，而是经过分层测试与真实数据验收的工程实现</p>
+</header>
+
+<h2>一、测试目标</h2>
+<div class="card">
+  <p>测试覆盖以下能力维度：</p>
+  <ul class="tight">
+    <li><b>基础功能</b>：Schema 校验、财务计算器、规划器、工具白名单。</li>
+    <li><b>复杂流程</b>：LangGraph 节点流转、DAG 任务调度、replan / retry、Quality Gate。</li>
+    <li><b>边界情况</b>：缺 API Key、缺实体、缺数据、金额量纲（元 / 亿元）一致性。</li>
+    <li><b>错误处理</b>：Provider 失败软降级、LLM 传输错误软通过、不存在的公司硬失败。</li>
+    <li><b>输出质量</b>：证据接地、报告结构、可回答性、金额 / ROE 正确性。</li>
+  </ul>
+</div>
+
+<h2>二、测试结果</h2>
+<div class="card">
+  <div class="metrics">
+    <div class="metric"><div class="num">502</div><div class="lbl">测试总数</div></div>
+    <div class="metric"><div class="num">480</div><div class="lbl">非 live 通过</div></div>
+    <div class="metric"><div class="num">1</div><div class="lbl">跳过</div></div>
+    <div class="metric"><div class="num">21</div><div class="lbl">live（真实网络）</div></div>
+    <div class="metric"><div class="num">0</div><div class="lbl">失败（非 live）</div></div>
+  </div>
+
+  <table>
+    <tr><th>目录 / 层级</th><th>数量</th><th>说明</th></tr>
+    <tr><td><code>tests/unit</code></td><td>455</td><td>单元测试：计算器、规划器、Schema、信号、证据完整性、检索、金额量纲等</td></tr>
+    <tr><td><code>tests/acceptance</code></td><td>13</td><td>验收测试：能力契约、Grounding、DAG、失败语义</td></tr>
+    <tr><td><code>tests/evaluation</code></td><td>10</td><td>评测分层：链接准确率与数值正确率分离</td></tr>
+    <tr><td><code>tests/integration</code></td><td>10</td><td>集成测试：端到端、会话多轮、API 契约、RAG 冒烟</td></tr>
+    <tr><td><code>tests/live</code></td><td>9</td><td>真实网络验收：A 股公司 / 不存在的公司 / LLM 全链路</td></tr>
+    <tr><td>根目录 <code>tests/test_research_api_*</code></td><td>5</td><td>API 投影器与 HTTP 契约</td></tr>
+  </table>
+
+  <p style="margin-top:.9rem">
+    其中 <b>21</b> 个测试标记为 <code>@pytest.mark.live</code>（分布在 <code>tests/live</code>、<code>tests/integration</code>、<code>tests/evaluation</code>），需真实 AkShare / 巨潮 / LLM 与 API Key，用 <code>pytest -m live</code> 单独执行。非 live 套件执行结果：<code>pytest -q -m "not live"</code> → <b>480 passed, 1 skipped, 21 deselected</b>（无失败）。
+  </p>
+</div>
+
+<h2>三、测试案例</h2>
+
+<h3>1. 成功案例</h3>
+<div class="card">
+  <p class="kv"><b>场景：</b>投资价值分析（全真链路，DeepSeek LLM + AkShare 数据）</p>
+  <p class="kv"><b>输入：</b><code>分析片仔癀未来三年投资价值</code></p>
+  <p class="kv"><b>系统行为：</b></p>
+  <div class="flow">
+    <span class="step">意图解析 needs_research=true</span><span class="arrow">→</span>
+    <span class="step">实体解析 600436</span><span class="arrow">→</span>
+    <span class="step">任务规划（财务/估值）</span><span class="arrow">→</span>
+    <span class="step">AkShare 取数 + 计算</span><span class="arrow">→</span>
+    <span class="step">信号/研究逻辑</span><span class="arrow">→</span>
+    <span class="step">报告 + 门控放行</span>
+  </div>
+  <p class="kv"><b>结果：</b><code>run_status=completed</code>，实体 ticker 正确（600436），回答覆盖估值 / 盈利 / 增长关键词，Gate 自然退出（replan ≤ 2），无死循环。</p>
+</div>
+
+<div class="card">
+  <p class="kv"><b>场景：</b>金额量纲与 ROE 正确性（云南白药 000538，真实数据）</p>
+  <p class="kv"><b>输入：</b>获取 2021–2025 年度财务证据并计算 ROE</p>
+  <p class="kv"><b>结果：</b>2021 年 营收 = 363.74 亿元、净利 = 28.05 亿元、权益 = 384.35 亿元、ROE = 0.0758（≈7.6%）。金额统一为「亿元」，ROE 为合理小数，修复了此前元 / 亿元量纲不一致导致的放大错误。</p>
+</div>
+
+<h3>2. 边界案例</h3>
+<div class="card">
+  <p class="kv"><b>场景：</b>缺少研究需要（概念题直答）</p>
+  <div class="flow">
+    <span class="step">输入「什么是市盈率 PE？」</span><span class="arrow">→</span>
+    <span class="step">识别 needs_research=false</span><span class="arrow">→</span>
+    <span class="step">走 direct_answer 直答节点</span><span class="arrow">→</span>
+    <span class="step">不执行研究任务，直接返回</span>
+  </div>
+  <p class="kv"><b>结果：</b>系统区分「知识问答」与「需要研究」，避免对概念题无谓启动整套研究流程。</p>
+</div>
+
+<div class="card">
+  <p class="kv"><b>场景：</b>缺少 API Key</p>
+  <p class="kv"><b>系统行为：</b>未设置 <code>DEEPSEEK_API_KEY</code> 时，<code>build_deepseek_router</code> 抛出 <code>MissingDeepSeekAPIKeyError</code>，运行结果标记为 failed 并给出明确错误信息，不静默降级为伪造结果。</p>
+</div>
+
+<div class="card">
+  <p class="kv"><b>场景：</b>数据源部分缺失（软降级）</p>
+  <p class="kv"><b>系统行为：</b>股价 / 披露 / 检索等外部数据源失败时，写 <code>warning</code> 并降级为 <code>degraded</code> 状态，报告明确列出「限制与数据缺口」，而非静默返回空结果。</p>
+</div>
+
+<h3>3. 失败案例</h3>
+<div class="card">
+  <p class="kv"><b>发生的问题：</b>实体无法解析（不存在的公司）</p>
+  <p class="kv"><b>输入：</b><code>分析不存在的公司飞天神龙股份未来投资价值</code></p>
+  <p class="kv"><b>原因：</b>实体解析节点无法在 A 股数据源中匹配该公司，产生 <code>entity_error</code>。</p>
+  <p class="kv"><b>系统当前限制：</b>系统如实返回 <code>failed</code>，报告标记为 degraded，Gate 判定 <code>failed</code>，<b>不编造任何结果</b>。这是有意设计的硬失败语义——无法解析实体时宁可明确失败，也不给出误导性结论。</p>
+</div>
+
+<h2>四、测试分析</h2>
+
+<h3>已验证能力</h3>
+<div class="card">
+  <ul class="tight">
+    <li><span class="tag ok">复杂流程</span> 能执行多步骤 Plan-Execute 流程，含 DAG 依赖调度、replan / retry、Quality Gate 收敛。</li>
+    <li><span class="tag ok">工具编排</span> 能在规划约束下调用 4 个工具（实体解析 / 财务数据 / 计算器 / 检索），并由白名单与有界执行约束。</li>
+    <li><span class="tag ok">知识增强</span> 能从 AkShare / 巨潮 / Tavily 获取结构化与定性证据，并做证据接地与完整性审计。</li>
+    <li><span class="tag ok">确定性计算</span> 财务指标由固定公式计算，金额量纲统一，ROE 等比率结果正确。</li>
+    <li><span class="tag ok">错误处理</span> 缺 Key 硬失败、数据缺失软降级、LLM 传输错误软通过，失败语义清晰可观测。</li>
+  </ul>
+</div>
+
+<h3>当前限制</h3>
+<div class="card">
+  <ul class="tight">
+    <li><span class="tag warn">数据来源限制</span> 依赖 AkShare / 巨潮 / Tushare / Tavily 等第三方数据源，字段覆盖与可用性受上游影响。</li>
+    <li><span class="tag warn">外部 API 限制</span> LLM / Embedding 依赖外部 API Key 与网络；传输类错误（403 / 429 / 超时）会软降级为 warning 而非硬失败。</li>
+    <li><span class="tag warn">定性主题深度</span> 风险 / 竞争等定性证据依赖披露与搜索兜底，深度有限。</li>
+    <li><span class="tag warn">需人工确认</span> 报告明确标注「不构成买卖建议」，重大决策仍需人工复核。</li>
+  </ul>
+</div>
+
+<footer>
+  本页所有测试数字来自项目真实运行结果：<code>pytest -q -m "not live"</code> → 480 passed / 1 skipped / 21 deselected；<code>pytest --collect-only</code> → 502 个测试。live 套件需真实网络与 API Key 单独运行。
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Traces · LangGraph RAG</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topnav" id="topnav"></header>
+    <main class="assistant-layout">
+      <section class="panel glass">
+        <h2>Traces</h2>
+        <p class="muted" style="margin-top:0">Recent runs from <code>logs/traces</code></p>
+        <ul id="traceList" class="trace-list"></ul>
+      </section>
+      <aside class="panel glass">
+        <h2>Curated summary</h2>
+        <div id="curatedView" class="curated-view">
+          <p class="muted">Select a trace</p>
+        </div>
+        <details class="raw-fold">
+          <summary>Raw curated JSON</summary>
+          <pre id="traceMeta" class="trace-detail">—</pre>
+        </details>
+        <h2 style="margin-top:1rem">Raw span timeline</h2>
+        <ol id="spanTimeline" class="timeline"></ol>
+        <h2 style="margin-top:1rem">Raw span detail</h2>
+        <pre id="spanDetail" class="trace-detail">Select a span</pre>
+      </aside>
+    </main>
+    <footer class="footer" id="footer"></footer>
+  </div>
+  <script src="/static/common.js"></script>
+  <script src="/static/traces.js"></script>
+</body>
+</html>

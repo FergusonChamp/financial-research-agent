@@ -1,0 +1,22 @@
+{
+  "experiment_id": "stage_a_recursive",
+  "chunk_strategy": "recursive",
+  "chunk_size": 800,
+  "chunk_overlap": 100,
+  "semantic_threshold": 0.8,
+  "parent_size": 2000,
+  "child_size": 500,
+  "child_overlap": 50,
+  "expand_parent_context": false,
+  "retrieval_strategy": "dense",
+  "top_k": 5,
+  "max_context_length": 4000,
+  "max_chunks": null,
+  "temperature": 0.0,
+  "max_tokens": null,
+  "model": "qwen-plus",
+  "rerank": false,
+  "collection_name": "rag_exp_recursive_s800_o100",
+  "skip_prepare": false,
+  "processed_docs_dir": "data/processed_documents"
+}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Evaluation · LangGraph RAG</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topnav" id="topnav"></header>
+    <main class="panel glass">
+      <div class="eval-head">
+        <h2>Benchmark overview</h2>
+        <button type="button" id="refreshBtn" class="secondary">Refresh</button>
+      </div>
+      <p id="evalHint" class="banner" style="margin-bottom:1rem" hidden></p>
+      <div class="table-wrap">
+        <table class="metrics" id="metricsTable">
+          <thead>
+            <tr>
+              <th>Chunk</th>
+              <th>Retrieval</th>
+              <th>Rerank</th>
+              <th>Recall@K</th>
+              <th>MRR</th>
+              <th>Latency</th>
+              <th>Citation</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h2 style="margin-top:1.25rem">Ranking excerpt</h2>
+      <pre class="ranking-preview" id="rankingPreview"></pre>
+    </main>
+    <footer class="footer" id="footer"></footer>
+  </div>
+  <script src="/static/common.js"></script>
+  <script src="/static/evaluation.js"></script>
+</body>
+</html>

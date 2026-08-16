@@ -1,0 +1,40 @@
+.trace-viewer {
+  padding: 12px;
+  overflow: auto;
+}
+
+.tv-title {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.tv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tv-grid .k,
+.tv-block .k {
+  font-size: 10px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tv-grid .v {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.tv-block pre {
+  margin: 4px 0 0;
+  padding: 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: pre-wrap;
+  color: var(--text-2);
+}

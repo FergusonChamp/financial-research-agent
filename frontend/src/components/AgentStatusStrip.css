@@ -1,0 +1,55 @@
+.agent-status-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(225, 29, 46, 0.04);
+}
+
+.strip-left {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.live-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 3px 7px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+}
+
+.live-badge.status-running {
+  border-color: var(--accent-red);
+  color: #fff;
+  background: var(--accent-red);
+  animation: pulse-red 1.2s infinite;
+}
+
+.live-badge.status-completed {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+
+.live-badge.status-failed {
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+}
+
+.strip-msg {
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.running-node {
+  font-size: 11px;
+  white-space: nowrap;
+}

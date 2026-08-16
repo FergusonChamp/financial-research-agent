@@ -1,0 +1,16 @@
+{
+  "experiment_id": "baseline_010",
+  "chunk_strategy": "recursive",
+  "chunk_size": 800,
+  "chunk_overlap": 50,
+  "retrieval_strategy": "dense",
+  "top_k": 5,
+  "max_context_length": 4000,
+  "max_chunks": null,
+  "temperature": 0.2,
+  "model": "qwen-plus",
+  "rerank": false,
+  "collection_name": "rag_exp_recursive_s800_o50",
+  "skip_prepare": false,
+  "processed_docs_dir": "data/processed_documents"
+}

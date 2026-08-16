@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Financial Research Agent — 架构说明</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2933;
+    --muted: #5b6572;
+    --line: #e5e9ef;
+    --card: #f7f9fb;
+    --accent: #0b6e4f;
+    --accent-soft: #e8f5ef;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.7;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+  }
+  header h1 { margin: 0 0 .35rem; font-size: 1.7rem; letter-spacing: .5px; }
+  header p { margin: 0; color: var(--muted); font-size: .95rem; }
+  h2 {
+    font-size: 1.25rem;
+    margin: 2.4rem 0 1rem;
+    padding-left: .65rem;
+    border-left: 4px solid var(--accent);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .lead { font-size: 1.02rem; }
+  .diagram {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.25rem 1rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { border: 1px solid var(--line); padding: .5rem .65rem; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 600; }
+  code {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: .86em;
+    background: #eef1f4;
+    padding: .1rem .35rem;
+    border-radius: 4px;
+  }
+  .design { margin-bottom: 1rem; }
+  .design .q { font-weight: 600; color: var(--accent); }
+  .tag {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: .1rem .6rem;
+    font-size: .82rem;
+    margin-right: .35rem;
+    margin-bottom: .3rem;
+  }
+  .case-steps { margin: .8rem 0; }
+  .case-steps li { margin-bottom: .35rem; }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Financial Research Agent</h1>
+  <p>面向 A 股上市公司的 Plan-Execute 金融研究 Agent · 架构说明</p>
+</header>
+
+<h2>一、项目简介</h2>
+<div class="card lead">
+  <p>这是一个面向 <b>A 股上市公司</b> 的金融研究 Agent。用户用一句自然语言提问（例如「分析片仔癀未来三年投资价值」），系统自动完成公司实体解析、研究任务规划与调度、财务与披露数据获取、指标计算、分析信号提炼与研究逻辑归纳，最终输出一份带<b>证据引用、置信度与限制说明</b>的结构化研究报告。</p>
+  <p>系统由 <b>Quality Gate</b> 保证问题覆盖完整，验证失败时自动重试，覆盖不足时自动补充检索，而不是让模型自行宣布「完成」。</p>
+</div>
+
+<h2>二、核心流程图</h2>
+<div class="diagram">
+<pre class="mermaid">
+flowchart LR
+    A[用户问题输入] --> B[意图理解与实体解析]
+    B --> C{需要研究?}
+    C -- 否 --> D[直接回答]
+    C -- 是 --> E[任务规划与调度]
+    E --> F[工具执行：数据 / 计算 / 检索]
+    F --> G[证据标注与信号提炼]
+    G --> H[研究逻辑与报告生成]
+    H --> I[验证与质量门控]
+    I -- 覆盖完整 --> J[输出研究报告]
+    I -- 有缺口 --> E
+</pre>
+</div>
+
+<h2>三、系统架构图</h2>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+    U[用户] --> UI[Web 工作台<br/>React + Vite]
+    U --> CLI[CLI 运行器]
+    UI --> API[Research API<br/>FastAPI + WebSocket]
+    CLI --> API
+
+    API --> GRAPH
+
+    subgraph GRAPH[LangGraph 单 Agent 状态图]
+        direction LR
+        N1[意图 / 实体解析] --> N2[任务规划调度] --> N3[任务执行] --> N4[信号 / 驱动 / 研究逻辑] --> N5[报告生成] --> N6[验证 + 质量门控]
+        N6 -. retry / replan .-> N2
+    end
+
+    N3 --> LLM[DeepSeek LLM<br/>deepseek-v4-pro]
+    N3 --> TOOL[4 个工具<br/>实体解析 / 财务数据 / 计算器 / 检索]
+    TOOL --> DATA[(AkShare · 巨潮 · Tushare · Tavily)]
+
+    GRAPH --> OUT[结构化研究报告<br/>证据引用 · 置信度 · 限制说明]
+</pre>
+</div>
+<div class="card">
+  <p><b>说明：</b>这是一个<b>单 Agent</b> 的 Plan-Execute 架构（非 Multi-Agent）。LangGraph 状态图由 13 个节点组成，节点之间通过结构化 State（<code>FinancialAgentState</code>）共享上下文；LLM 只在「意图理解、规划润色、证据标注、驱动推断、报告生成、质量门控」等需要语义判断的环节被调用，确定性计算与规则校验不依赖 LLM。</p>
+</div>
+
+<h2>四、技术栈</h2>
+<div class="card">
+  <table>
+    <tr><th style="width:130px">类别</th><th>内容</th></tr>
+    <tr><td>核心框架</td><td>LangGraph（StateGraph 状态图）· Pydantic（结构化 Schema 校验）· FastAPI（REST + WebSocket）</td></tr>
+    <tr><td>前端</td><td>React · Vite · TypeScript（Chat + 实时监控 + Evidence / Trace / Evaluation 看板）</td></tr>
+    <tr><td>AI 能力</td><td>DeepSeek LLM（deepseek-v4-pro）· Prompt Engineering（意图 / 规划 / 报告 / 门控）· Structured Output（JSON → Pydantic 校验 + 规则回退）</td></tr>
+    <tr><td>知识增强</td><td>结构化事实检索（AkShare 财务 + 巨潮披露 + Tavily 兜底）· 可选 RAG 后端（langgraph_rag + Qdrant 向量库 + text-embedding-v3）</td></tr>
+    <tr><td>确定性计算</td><td>财务计算器（营收增速 / CAGR / 利润率 / PE / PB，固定公式，LLM 不算数）</td></tr>
+    <tr><td>工程</td><td>Python 3.11+ · asyncio · pytest（502 个测试）· Trace 可观测 · 工具白名单 + 有界执行</td></tr>
+  </table>
+</div>
+
+<h2>五、关键设计</h2>
+
+<div class="card design">
+  <p class="q">1. 结构化 State（单一上下文）</p>
+  <p>所有节点共享 <code>FinancialAgentState</code>，intent / plan / evidence / claims / signals / thesis 分层组织，节点间以状态读写而非消息传递协作，避免上下文丢失与重复序列化。</p>
+</div>
+
+<div class="card design">
+  <p class="q">2. 规则引擎与 LLM 分离</p>
+  <p>财务指标由确定性的 <code>financial_calculator</code> 按固定公式计算，规划 / 信号 / 研究逻辑均有规则回退路径；LLM 失败时系统仍能产出结构化结果，不会因模型异常而中断。</p>
+</div>
+
+<div class="card design">
+  <p class="q">3. Quality Gate（质量门控）</p>
+  <p>报告生成后由「验证 + 可回答性门控」复核：验证失败 → <code>retry</code>；问题未覆盖 → <code>replan</code> 补充检索；不可答 → <code>limited_answer</code>。避免模型「自行宣布任务完成」。</p>
+</div>
+
+<div class="card design">
+  <p class="q">4. 证据接地（Evidence Grounding）</p>
+  <p>每个结论 Claim 必须挂接 <code>evidence_ids</code> / <code>calculation_ids</code>，报告可追溯到具体数据来源，防止模型凭空编造数字。</p>
+</div>
+
+<div class="card design">
+  <p class="q">5. 有界执行 + 软降级</p>
+  <p>任务预算（max_tasks=8）、重试上限（max_retries=2）、工具白名单共同约束执行；数据源 / LLM 传输异常时写 <code>warning</code> 并降级为 degraded，而非静默失败或硬崩溃。</p>
+</div>
+
+<h2>六、一个运行案例</h2>
+<div class="card">
+  <p class="q">用户问题</p>
+  <p><code>分析片仔癀未来三年投资价值</code></p>
+
+  <p class="q" style="margin-top:1rem">系统处理关键步骤</p>
+  <ol class="case-steps">
+    <li><b>意图与实体解析</b>：识别为「公司投资分析」，needs_research=true，焦点 = 估值 / 增长 / 盈利，实体解析为片仔癀（600436）。</li>
+    <li><b>任务规划</b>：生成「财务检索 → 指标计算 → 估值」等有依赖关系的任务（DAG）。</li>
+    <li><b>工具执行</b>：通过 AkShare 获取年报财务摘要与行情快照，用财务计算器算出营收增速、CAGR、利润率、PE / PB。</li>
+    <li><b>信号与研究逻辑</b>：由数字提炼增长 / 盈利 / 估值信号，推断研究驱动，形成研究逻辑并做反方检查（压力测试）。</li>
+    <li><b>报告生成与门控</b>：生成结构化报告，验证通过后输出。</li>
+  </ol>
+
+  <p class="q" style="margin-top:1rem">最终结果</p>
+  <p>一份结构化研究报告，包含「问题回答 / 财务与盈利 / 估值分析 / 分析信号解读 / 研究逻辑与反方检查 / 情景展望 / 限制与数据缺口 / 引用清单」等章节；每项结论均带证据引用，并明确标注<b>「不构成买卖建议」</b>。</p>
+</div>
+
+<footer>
+  本页内容依据项目真实代码生成：单一 LangGraph 状态图（13 节点）、4 个工具、DeepSeek LLM、可选 RAG 后端。默认检索后端为 ashare_runtime（结构化事实），langgraph_rag 为可选切换项。
+</footer>
+
+</div>
+<script>mermaid.initialize({ startOnLoad: true, theme: "neutral" });</script>
+</body>
+</html>

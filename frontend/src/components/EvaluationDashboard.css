@@ -1,0 +1,130 @@
+.eval-dashboard {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+.eval-metrics,
+.eval-failures {
+  padding: 12px;
+  overflow: auto;
+}
+
+.eval-metrics {
+  border-right: 1px solid var(--border);
+}
+
+.eval-title {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.metric-row {
+  margin-bottom: 12px;
+}
+
+.metric-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.bar-track {
+  height: 8px;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--accent-red);
+}
+
+.bar-fill.ok {
+  background: var(--accent-green);
+}
+
+.bar-fill.mid {
+  background: var(--accent-gold);
+}
+
+.bar-fill.low {
+  background: var(--accent-amber);
+}
+
+.gate {
+  margin-top: 8px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  padding: 8px;
+  border: 1px solid var(--border);
+}
+
+.gate.ok {
+  color: var(--accent-green);
+  border-color: rgba(18, 183, 106, 0.4);
+}
+
+.gate.fail {
+  color: var(--accent-amber);
+  border-color: rgba(245, 165, 36, 0.45);
+}
+
+.fail-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--text-1);
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.fail-card:hover {
+  border-color: var(--accent-amber);
+}
+
+.fail-label {
+  font-size: 10px;
+  color: var(--accent-amber);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.fail-claim {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.fail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+}
+
+.fail-meta .action {
+  color: var(--accent-gold);
+}
+
+@media (max-width: 900px) {
+  .eval-dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .eval-metrics {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}

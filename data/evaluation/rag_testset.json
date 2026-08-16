@@ -1,0 +1,79 @@
+{
+  "id": "rag_testset",
+  "name": "rag_testset",
+  "cases": [
+    {
+      "id": "001",
+      "question": "What is LangGraph?",
+      "expected_sources": ["concepts/overview.md"],
+      "expected_keywords": ["orchestration", "stateful", "agent"]
+    },
+    {
+      "id": "002",
+      "question": "How does LangGraph persistence and checkpointing work?",
+      "expected_sources": ["concepts/persistence.md", "how_to/checkpointers.md"],
+      "expected_keywords": ["checkpoint", "state"]
+    },
+    {
+      "id": "003",
+      "question": "What is durable execution in LangGraph?",
+      "expected_sources": ["concepts/durable-execution.md"],
+      "expected_keywords": ["durable", "execution"]
+    },
+    {
+      "id": "004",
+      "question": "How do I use interrupts for human-in-the-loop?",
+      "expected_sources": ["how_to/interrupts.md", "concepts/"],
+      "expected_keywords": ["interrupt", "human"]
+    },
+    {
+      "id": "005",
+      "question": "How do I add memory to a LangGraph agent?",
+      "expected_sources": ["how_to/add-memory.md", "concepts/"],
+      "expected_keywords": ["memory"]
+    },
+    {
+      "id": "006",
+      "question": "What is the difference between workflows and agents in LangGraph?",
+      "expected_sources": ["concepts/workflows-agents.md"],
+      "expected_keywords": ["workflow", "agent"]
+    },
+    {
+      "id": "007",
+      "question": "How does streaming work in LangGraph?",
+      "expected_sources": ["how_to/streaming.md", "how_to/event-streaming.md"],
+      "expected_keywords": ["stream"]
+    },
+    {
+      "id": "008",
+      "question": "What is a LangGraph store used for?",
+      "expected_sources": ["how_to/stores.md", "examples/persistence/stores.md"],
+      "expected_keywords": ["store"]
+    },
+    {
+      "id": "009",
+      "question": "How do I get started quickly with LangGraph?",
+      "expected_sources": ["tutorials/quickstart.md", "tutorials/install.md"],
+      "expected_keywords": ["install", "graph"]
+    },
+    {
+      "id": "010",
+      "question": "What is the stock price of AcmeCorpXYZ on Mars colony day 9999?",
+      "expected_sources": [],
+      "expected_keywords": [],
+      "metadata": {"type": "no_answer"}
+    },
+    {
+      "id": "011",
+      "question": "Explain LangGraph subgraphs and when to use them.",
+      "expected_sources": ["how_to/use-subgraphs.md"],
+      "expected_keywords": ["subgraph"]
+    },
+    {
+      "id": "012",
+      "question": "What causes GRAPH_RECURSION_LIMIT errors?",
+      "expected_sources": ["faq/errors/GRAPH_RECURSION_LIMIT.md", "faq/common-errors.md"],
+      "expected_keywords": ["recursion", "limit"]
+    }
+  ]
+}

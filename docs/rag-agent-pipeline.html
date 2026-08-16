@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAG Agent 问题处理流程</title>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "neutral",
+      flowchart: { curve: "basis", htmlLabels: true, padding: 12 },
+      sequence: { mirrorActors: false, messageAlign: "left" },
+    });
+  </script>
+  <style>
+    :root {
+      --bg: #f0f3f6;
+      --surface: #ffffff;
+      --ink: #15202b;
+      --muted: #5c6b7a;
+      --line: #d0d8e0;
+      --accent: #0b6e4f;
+      --accent-soft: #dceee6;
+      --rag: #1a5f9e;
+      --rag-soft: #e3eef8;
+      --direct: #8a5a1e;
+      --direct-soft: #f5ecd9;
+      --llm: #6b3fa0;
+      --llm-soft: #efe8f7;
+      --code-bg: #e8eef3;
+      --warn-bg: #fff6e8;
+      --warn-border: #d4a85a;
+      --ok-bg: #e7f5ee;
+      --ok-border: #6aa88a;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 0% 0%, #d5e8df 0%, transparent 45%),
+        radial-gradient(ellipse at 100% 0%, #d6e4f2 0%, transparent 42%),
+        var(--bg);
+      line-height: 1.65;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      max-width: 1240px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 1.35rem 0.8rem 2rem 1rem;
+      border-right: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(6px);
+    }
+    nav .brand { font-weight: 700; color: var(--accent); font-size: 0.95rem; }
+    nav .sub { font-size: 0.74rem; color: var(--muted); margin: 0.25rem 0 0.9rem; line-height: 1.4; }
+    nav .group {
+      font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--muted); font-weight: 700; margin: 0.9rem 0 0.2rem 0.3rem;
+    }
+    nav a {
+      display: block; color: var(--muted); text-decoration: none;
+      font-size: 0.8rem; padding: 0.22rem 0.4rem; border-radius: 6px; margin: 0.03rem 0;
+    }
+    nav a:hover { background: var(--accent-soft); color: var(--accent); }
+    main { padding: 1.5rem 1.5rem 3.5rem; }
+    header h1 {
+      margin: 0 0 0.35rem; font-size: 1.7rem; letter-spacing: -0.02em; color: var(--accent);
+    }
+    header .lead { color: var(--muted); margin: 0 0 1.2rem; max-width: 72ch; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem 1.35rem;
+      margin: 0 0 1rem;
+      box-shadow: 0 1px 0 rgba(21, 32, 43, 0.03);
+    }
+    section h2 {
+      margin: 0 0 0.75rem; font-size: 1.2rem; color: var(--ink);
+      border-bottom: 1px solid var(--line); padding-bottom: 0.45rem;
+    }
+    section h3 { margin: 1.1rem 0 0.45rem; font-size: 1.02rem; }
+    section h4 { margin: 0.85rem 0 0.35rem; font-size: 0.92rem; color: var(--muted); }
+    p { margin: 0.4rem 0 0.65rem; }
+    ul, ol { margin: 0.3rem 0 0.7rem; padding-left: 1.25rem; }
+    li { margin: 0.2rem 0; }
+    code, .mono {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+    pre {
+      background: #15202b;
+      color: #e7eef5;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 0.5rem 0 0.85rem;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
+    .mermaid {
+      background: #fafcfe;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.8rem;
+      margin: 0.5rem 0 0.9rem;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 0.5rem 0 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f3f6f9; font-weight: 600; }
+    tr:nth-child(even) td { background: #fafcfe; }
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 650;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+    .tag-rag { background: var(--rag-soft); color: var(--rag); }
+    .tag-direct { background: var(--direct-soft); color: var(--direct); }
+    .tag-llm { background: var(--llm-soft); color: var(--llm); }
+    .tag-no { background: #eceff2; color: #546270; }
+    .callout {
+      border-left: 3px solid var(--ok-border);
+      background: var(--ok-bg);
+      padding: 0.65rem 0.85rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.6rem 0 0.9rem;
+      font-size: 0.9rem;
+    }
+    .callout.warn {
+      border-left-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .node-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin: 0.7rem 0;
+      background: #fbfdff;
+    }
+    .node-card h3 {
+      margin: 0 0 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .io-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin: 0.55rem 0;
+    }
+    .io-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      background: #fff;
+      font-size: 0.86rem;
+    }
+    .io-box strong { display: block; margin-bottom: 0.25rem; font-size: 0.78rem; color: var(--muted); letter-spacing: 0.03em; text-transform: uppercase; }
+    .path-src { font-size: 0.78rem; color: var(--muted); margin: 0.15rem 0 0.4rem; }
+    .ctx-layer {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      margin: 0.4rem 0;
+      font-size: 0.88rem;
+    }
+    .ctx-layer .role {
+      font-weight: 700;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--llm);
+    }
+    footer {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      padding: 0.5rem 0.2rem;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      nav {
+        position: relative;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .io-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <div class="brand">RAG Agent Pipeline</div>
+      <div class="sub">收到问题后的处理流程<br/>节点 · I/O · LLM Context</div>
+
+      <div class="group">总览</div>
+      <a href="#overview">流程总览</a>
+      <a href="#entry">入口与初始状态</a>
+      <a href="#state">状态协议</a>
+
+      <div class="group">图路由</div>
+      <a href="#flow">Mermaid 流程图</a>
+      <a href="#routing">路由决策</a>
+
+      <div class="group">节点详解</div>
+      <a href="#node-router">router</a>
+      <a href="#node-load-memory">load_memory</a>
+      <a href="#node-query-enhancer">query_enhancer</a>
+      <a href="#node-retrieval">retrieval</a>
+      <a href="#node-rerank">rerank</a>
+      <a href="#node-context">context</a>
+      <a href="#node-generation">generation</a>
+      <a href="#node-verification">verification</a>
+      <a href="#node-direct">direct_answer</a>
+      <a href="#node-save">save_memory</a>
+
+      <div class="group">LLM Context</div>
+      <a href="#llm-overview">调用点一览</a>
+      <a href="#llm-generation">Generation 拼装</a>
+      <a href="#llm-direct">Direct Answer 拼装</a>
+      <a href="#llm-aux">辅助 LLM 调用</a>
+      <a href="#context-lifecycle">ContextItem 生命周期</a>
+
+      <div class="group">附录</div>
+      <a href="#assembler">Assembler 策略</a>
+      <a href="#caveats">实现注意点</a>
+      <a href="#sources">源码索引</a>
+    </nav>
+
+    <main>
+      <header>
+        <h1>RAG Agent 问题处理流程</h1>
+        <p class="lead">
+          本文档描述 <code>langgraph_rag</code> 在收到用户问题后的完整 DAG：节点职责、处理逻辑、状态读写，
+          以及各处 LLM 调用时 <strong>messages / context 的组成与信息来源</strong>。
+          图定义见 <code>src/langgraph_rag/agent/workflow.py</code>，节点实现见 <code>nodes.py</code>。
+        </p>
+      </header>
+
+      <!-- ========== Overview ========== -->
+      <section id="overview">
+        <h2>1. 流程总览</h2>
+        <p>
+          宿主（WebSocket / <code>RAGRunner</code>）以 <code>{"query", "metadata"}</code> 进入已 compile 的 LangGraph。
+          图先做规则路由并加载记忆，再按 <code>need_rag</code> 分叉：
+        </p>
+        <ul>
+          <li><span class="tag tag-rag">RAG 支路</span> 查询增强 → 检索 → 重排 → 上下文装配 → 生成 → 引用校验 → 落盘记忆</li>
+          <li><span class="tag tag-direct">直答支路</span> 无检索对话回答 → 落盘记忆</li>
+        </ul>
+        <div class="callout">
+          当前线上问答路径<strong>不注册、不调用工具</strong>。ContextAssembler 虽允许 <code>tool</code> 类型，但 DAG 中无生产者。
+          「Agentic」体现在多节点 LangGraph + 可选 rewrite / decompose / HyDE，而非 ReAct 工具循环。
+        </div>
+      </section>
+
+      <section id="entry">
+        <h2>2. 入口与初始状态</h2>
+        <h3>入口</h3>
+        <table>
+          <thead><tr><th>入口</th><th>路径</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Web 聊天</td>
+              <td><code>rag_app/chat_service.py</code></td>
+              <td><code>graph.astream(initial, stream_mode="updates")</code></td>
+            </tr>
+            <tr>
+              <td>程序调用</td>
+              <td><code>langgraph_rag/runtime/rag_runner.py</code></td>
+              <td><code>ainvoke({"query": ...})</code></td>
+            </tr>
+            <tr>
+              <td>组装工厂</td>
+              <td><code>langgraph_rag/runtime/factory.py</code> → <code>build_rag_graph</code></td>
+              <td>注入 retriever / model_router / memory / strategy 等依赖</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>初始 state（聊天）</h3>
+        <pre><code>{
+  "query": "&lt;用户消息&gt;",
+  "metadata": {
+    "session_id": "&lt;conversation_id&gt;",
+    "conversation_id": "&lt;conversation_id&gt;"
+  }
+}</code></pre>
+        <p>UI 侧会话历史与图内 STM（<code>ConversationMemoryAdapter</code>）相互独立；真正进入 LLM 的历史来自图内 memory 节点。</p>
+      </section>
+
+      <section id="state">
+        <h2>3. 状态协议 <code>RAGAgentState</code></h2>
+        <p class="path-src">继承链：BaseAgentState → AgentState → RAGAgentState</p>
+        <table>
+          <thead><tr><th>字段</th><th>定义层</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td><code>messages</code></td><td>BaseAgentState</td><td>context 节点预览用；generation <strong>不消费</strong>此字段</td></tr>
+            <tr><td><code>error</code></td><td>BaseAgentState</td><td>错误信息</td></tr>
+            <tr><td><code>metadata</code></td><td>BaseAgentState</td><td><code>session_id</code> / <code>conversation_id</code> / <code>tenant_id</code> 等</td></tr>
+            <tr><td><code>query</code></td><td>AgentState</td><td>当前用户问题（全文不变）</td></tr>
+            <tr><td><code>context_items</code></td><td>AgentState</td><td>运行时多源 <code>ContextItem</code> 列表（核心上下文载体）</td></tr>
+            <tr><td><code>output</code></td><td>AgentState</td><td>通用 LLMNode 输出；generation 映射为 <code>answer</code></td></tr>
+            <tr><td><code>need_rag</code></td><td>RAGAgentState</td><td>是否走检索支路</td></tr>
+            <tr><td><code>route_reason</code></td><td>RAGAgentState</td><td>路由原因字符串</td></tr>
+            <tr><td><code>rewritten_queries</code></td><td>RAGAgentState</td><td>增强/拆分后的检索查询列表</td></tr>
+            <tr><td><code>retrieved_chunks</code></td><td>RAGAgentState</td><td><code>VectorSearchResult</code> 列表</td></tr>
+            <tr><td><code>answer</code></td><td>RAGAgentState</td><td>最终助手回答</td></tr>
+            <tr><td><code>verified</code></td><td>RAGAgentState</td><td>引用校验布尔结果（不回环改写）</td></tr>
+            <tr><td><code>verification_result</code></td><td>RAGAgentState</td><td><code>"{reason};confidence=x"</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ========== Flow ========== -->
+      <section id="flow">
+        <h2>4. Mermaid 流程图</h2>
+        <div class="mermaid">
+flowchart TD
+  START([START]) --> router["router<br/>规则路由"]
+  router --> load_memory["load_memory<br/>STM + LTM"]
+  load_memory -->|need_rag=true| query_enhancer["query_enhancer<br/>normalize / rewrite / decompose"]
+  load_memory -->|need_rag=false| direct_answer["direct_answer<br/>无检索 LLM"]
+  query_enhancer --> retrieval["retrieval<br/>多查询检索"]
+  retrieval --> rerank["rerank<br/>重排截断"]
+  rerank --> context["context<br/>装配预览 messages"]
+  context --> generation["generation<br/>LLMNode 生成答案"]
+  generation --> verification["verification<br/>引用规则校验"]
+  verification --> save_memory["save_memory<br/>写入 STM/LTM"]
+  direct_answer --> save_memory
+  save_memory --> END([END])
+
+  classDef llm fill:#efe8f7,stroke:#6b3fa0,color:#3a2060;
+  classDef branch fill:#e3eef8,stroke:#1a5f9e,color:#0f3558;
+  classDef mem fill:#dceee6,stroke:#0b6e4f,color:#064534;
+  class query_enhancer,generation,direct_answer llm;
+  class retrieval,rerank,context,verification branch;
+  class load_memory,save_memory mem;
+        </div>
+
+        <h3>边关系</h3>
+        <table>
+          <thead><tr><th>类型</th><th>From → To</th></tr></thead>
+          <tbody>
+            <tr><td>固定边</td><td>START → router → load_memory</td></tr>
+            <tr><td>条件边</td><td>load_memory → <code>query_enhancer</code> | <code>direct_answer</code>（<code>route_after_memory</code>）</td></tr>
+            <tr><td>固定边</td><td>query_enhancer → retrieval → rerank → context → generation → verification → save_memory → END</td></tr>
+            <tr><td>固定边</td><td>direct_answer → save_memory → END</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="routing">
+        <h2>5. 路由决策</h2>
+        <h3><code>RAGRouter</code>（规则，无 LLM）</h3>
+        <table>
+          <thead><tr><th>条件</th><th>need_rag</th><th>reason</th></tr></thead>
+          <tbody>
+            <tr><td>空查询</td><td>false</td><td><code>empty_query</code></td></tr>
+            <tr><td>个人记忆/偏好句式（如「我叫…」「还记得…」）</td><td>false</td><td><code>personal_memory_or_preference</code></td></tr>
+            <tr><td>短问候/闲聊（&lt; 40 字符）</td><td>false</td><td><code>greeting_or_chitchat</code></td></tr>
+            <tr><td>其余</td><td>true</td><td><code>default_knowledge_query</code></td></tr>
+          </tbody>
+        </table>
+        <div class="callout warn">
+          旧函数 <code>route_after_router</code> 曾在 router 后直接分流；现行图<strong>始终先 load_memory</strong>，再按 <code>need_rag</code> 分流，保证直答也能看到记忆。
+        </div>
+      </section>
+
+      <!-- ========== Nodes ========== -->
+      <section id="nodes">
+        <h2>6. 节点详解</h2>
+
+        <div class="node-card" id="node-router">
+          <h3>6.1 router <span class="tag tag-no">无 LLM</span></h3>
+          <p class="path-src">nodes.py · <code>rag_router_node</code> → routing/router.py</p>
+          <p><strong>功能：</strong>规则判断本轮是否需要知识库检索。</p>
+          <p><strong>处理逻辑：</strong><code>RAGRouter().route(query)</code>，写入布尔与原因。</p>
+          <div class="io-grid">
+            <div class="io-box"><strong>输入（读）</strong><code>query</code></div>
+            <div class="io-box"><strong>输出（写）</strong><code>need_rag</code>, <code>route_reason</code></div>
+          </div>
+        </div>
+
+        <div class="node-card" id="node-load-memory">
+          <h3>6.2 load_memory <span class="tag tag-no">无 LLM</span></h3>
+          <p class="path-src">nodes.py · <code>create_load_memory_node</code></p>
+          <p><strong>功能：</strong>加载短时会话轮次与长期记忆命中，并写入当前用户问题为 USER ContextItem。</p>
+          <p><strong>处理逻辑：</strong></p>
+          <ol>
+            <li>从 <code>metadata.session_id</code> / <code>conversation_id</code>、<code>tenant_id</code> 取会话键</li>
+            <li><code>stm.get_turns(sid)</code> → 最近 8 轮 → MEMORY（priority=40，内容形如 <code>[user] …</code>）</li>
+            <li><code>ltm.search(query, top_k=3)</code> → MEMORY（priority=55+score×10）</li>
+            <li>前置 USER item（id=<code>user-query</code>, priority=90）</li>
+          </ol>
+          <div class="io-grid">
+            <div class="io-box"><strong>输入（读）</strong><code>query</code>, <code>metadata</code>, <code>context_items</code></div>
+            <div class="io-box"><strong>输出（写）</strong><code>context_items</code> = [USER] + [MEMORY…] + prior</div>
+          </div>
+        </div>
+
+        <div class="node-card" id="node-query-enhancer">
+          <h3>6.3 query_enhancer <span class="tag tag-llm">可选 LLM</span> <span class="tag tag-rag">RAG</span></h3>
+          <p class="path-src">nodes.py · <code>create_query_enhancer_node</code></p>
+          <p><strong>功能：</strong>规范化查询，可选 LLM 重写与复杂问句拆分，供多查询检索。</p>
+          <p><strong>处理逻辑：</strong></p>
+          <ol>
+            <li><code>QueryEnhancer.normalize</code></li>
+            <li>若注入 <code>LLMQueryRewriter</code> → rewrite（失败回退 normalize）</li>
+            <li>若注入 <code>QueryDecomposer</code> 且 <code>looks_complex</code> → 拆成 2–4 子查询（原句保留在首位）</li>
+            <li>追加 STATE ContextItem：<code>need_rag=…; route_reason=…</code>（priority=20）</li>
+          </ol>
+          <div class="io-grid">
+            <div class="io-box"><strong>输入（读）</strong><code>query</code>, <code>need_rag</code>, <code>route_reason</code>, <code>context_items</code></div>
+            <div class="io-box"><strong>输出（写）</strong><code>rewritten_queries</code>, <code>context_items</code>（+ STATE）</div>
+          </div>
+        </div>
+
+        <div class="node-card" id="node-retrieval">
+          <h3>6.4 retrieval <span class="tag tag-llm">仅 HyDE 时 LLM</span> <span class="tag tag-rag">RAG</span></h3>
+          <p class="path-src">nodes.py · <code>create_retrieval_node</code></p>
+          <p><strong>功能：</strong>按策略对 <code>rewritten_queries</code> 做向量 / BM25 / hybrid / multi_query / HyDE 检索。</p>
+          <p><strong>处理逻辑：</strong></p>
+          <ol>
+            <li>Assembler 按 <code>node="retrieval"</code> 过滤（仅 USER/STATE；结果未用于搜索参数）</li>
+            <li><code>strategy.retrieve(queries, top_k, filters)</code></li>
+            <li>命中 → <code>vector_results_to_context_items</code>（priority = 100 − rank）</li>
+            <li>替换旧 RETRIEVAL items，保留其他类型</li>
+          </ol>
+          <div class="io-grid">
+            <div class="io-box"><strong>输入（读）</strong><code>rewritten_queries</code>（fallback <code>query</code>）, <code>context_items</code></div>
+            <div class="io-box"><strong>输出（写）</strong><code>retrieved_chunks</code>, <code>context_items</code></div>
+          </div>
+        </div>
+
+        <div class="node-card" id="node-rerank">
+          <h3>6.5 rerank <span class="tag tag-no">无 Chat LLM</span> <span class="tag tag-rag">RAG</span></h3>
+          <p class="path-src">nodes.py · <code>create_rerank_node</code></p>
+          <p><strong>功能：</strong>对检索结果重排并截断到 <code>final_top_k</code>。</p>
+          <p><strong>处理逻辑：</strong><code>reranker.rerank(query, chunks)[:final_top_k]</code>，再重建 RETRIEVAL ContextItems。可为 Passthrough 或 DashScope Rerank API。</p>
+          <div class="io-grid">
+            <div class="io-box"><strong>输入（读）</strong><code>retrieved_chunks</code>, <code>query</code>, <code>context_items</code></div>
+            <div class="io-box"><strong>输出（写）</strong><code>retrieved_chunks</code>, <code>context_items</code></div>
+          </div>
+        </div>
+
+        <div class="node-card" id="node-context">
+          <h3>6.6 context <span class="tag tag-no">无 LLM</span> <span class="tag tag-rag">RAG</span></h3>
+          <p class="path-src">nodes.py · <code>create_context_node</code></p>
+          <p><strong>功能：</strong>按 generation 策略过滤 → 可选字符预算选择 → 构建预览 messages。</p>
+          <p><strong>处理逻辑：</strong></p>
+          <ol>
+            <li><code>ContextAssembler.assemble(..., node="generation")</code></li>
+            <li>可选 <code>ContextSelector.select</code>（去重 + max_chars）</li>
+            <li><code>ContextBuilder.build</code> → <code>messages</code></li>
+          </ol>
+          <div class="io-grid">
+            <div class="io-box"><strong>输入（读）</strong><code>context_items</code></div>
+            <div class="io-box"><strong>输出（写）</strong><code>messages</code>, 可能被截断的 <code>context_items</code></div>
+          </div>
+          <div class="callout warn">
+            <strong>关键：</strong>下游 <code>generation</code> 不读取 <code>state["messages"]</code>，而是经 <code>LLMNode</code> 从 <code>context_items</code> + Prompt 重新拼装。
+            本节点的 <code>messages</code> 主要用于 tracing / 预览；但 Selector 写回的 <code>context_items</code> 会影响后续生成。
+          </div>
+        </div>
+
+        <div class="node-card" id="node-generation">
+          <h3>6.7 generation <span class="tag tag-llm">主 LLM</span> <span class="tag tag-rag">RAG</span></h3>
+          <p class="path-src">nodes.py · <code>create_generation_node</code> → agent_base <code>LLMNode</code></p>
+          <p><strong>功能：</strong>基于知识库上下文生成最终答案。</p>
+          <p><strong>处理逻辑：</strong></p>
+          <ol>
+            <li>再 assemble <code>node="generation"</code></li>
+            <li><code>LLMNode.execute</code>：注入 system prompt → 合并 context_items → 追加 query → ContextBuilder → <code>model_router.achat</code></li>
+            <li>将 <code>output</code> 映射为 <code>answer</code></li>
+          </ol>
+          <div class="io-grid">
+            <div class="io-box"><strong>输入（读）</strong><code>context_items</code>, <code>query</code>（在 LLMNode 内）</div>
+            <div class="io-box"><strong>输出（写）</strong><code>answer</code>, <code>context_items</code></div>
+          </div>
+          <p>详见下方 <a href="#llm-generation">Generation Context 拼装</a>。</p>
+        </div>
+
+        <div class="node-card" id="node-verification">
+          <h3>6.8 verification <span class="tag tag-no">无 LLM</span> <span class="tag tag-rag">RAG</span></h3>
+          <p class="path-src">nodes.py · <code>create_verification_node</code> → <code>CitationVerifier</code></p>
+          <p><strong>功能：</strong>基于 token 重叠检查答案是否被上下文支持；结果仅观测，不触发重写或回环。</p>
+          <p><strong>处理逻辑：</strong>assemble <code>node="verification"</code>（允许 retrieval / system / memory）→ 规则校验。</p>
+          <div class="io-grid">
+            <div class="io-box"><strong>输入（读）</strong><code>answer</code>, <code>context_items</code></div>
+            <div class="io-box"><strong>输出（写）</strong><code>verified</code>, <code>verification_result</code></div>
+          </div>
+        </div>
+
+        <div class="node-card" id="node-direct">
+          <h3>6.9 direct_answer <span class="tag tag-llm">主 LLM</span> <span class="tag tag-direct">直答</span></h3>
+          <p class="path-src">nodes.py · <code>create_direct_answer_node</code></p>
+          <p><strong>功能：</strong>闲聊 / 个人记忆类问题：不检索知识库，带记忆简答。</p>
+          <p><strong>处理逻辑：</strong>硬编码 system → 手动把 MEMORY items 打成 <code>[memory]</code> system 消息 → user query → <code>model_router.achat</code>。写死 <code>verified=True</code>。</p>
+          <div class="io-grid">
+            <div class="io-box"><strong>输入（读）</strong><code>query</code>, <code>context_items</code></div>
+            <div class="io-box"><strong>输出（写）</strong><code>answer</code>, <code>retrieved_chunks=[]</code>, <code>verified=True</code>, <code>verification_result</code></div>
+          </div>
+        </div>
+
+        <div class="node-card" id="node-save">
+          <h3>6.10 save_memory <span class="tag tag-no">无 LLM</span></h3>
+          <p class="path-src">nodes.py · <code>create_save_memory_node</code></p>
+          <p><strong>功能：</strong>持久化本轮对话；可选把用户原话写入 LTM。</p>
+          <p><strong>处理逻辑：</strong><code>append_turn(user)</code> → 非 NoOp 时 <code>ltm.write(query)</code> → <code>append_turn(assistant, answer)</code>。无 state 字段写入（副作用）。</p>
+          <div class="io-grid">
+            <div class="io-box"><strong>输入（读）</strong><code>query</code>, <code>answer</code>, <code>metadata</code></div>
+            <div class="io-box"><strong>输出（写）</strong><code>{}</code>（仅外部存储）</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== LLM Context ========== -->
+      <section id="llm-overview">
+        <h2>7. LLM 调用点一览</h2>
+        <table>
+          <thead><tr><th>调用点</th><th>何时</th><th>Prompt 来源</th><th>是否用 context_items</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>generation</strong></td>
+              <td>RAG 支路答案</td>
+              <td><code>rag.answer.system</code> ← <code>prompts/rag_answer_system.txt</code></td>
+              <td>是（经 Assembler + ContextBuilder）</td>
+            </tr>
+            <tr>
+              <td><strong>direct_answer</strong></td>
+              <td>need_rag=false</td>
+              <td>代码常量 <code>_DIRECT_SYSTEM</code></td>
+              <td>仅 MEMORY 手动拼入</td>
+            </tr>
+            <tr>
+              <td>query rewrite</td>
+              <td>配置开启且注入 rewriter</td>
+              <td>代码常量 <code>_REWRITE_SYSTEM</code></td>
+              <td>否</td>
+            </tr>
+            <tr>
+              <td>query decompose</td>
+              <td>开启且 <code>looks_complex</code></td>
+              <td>代码常量 <code>_DECOMPOSE_SYSTEM</code></td>
+              <td>否</td>
+            </tr>
+            <tr>
+              <td>HyDE</td>
+              <td>strategy=<code>hyde</code></td>
+              <td>代码常量 <code>_HYDE_SYSTEM</code></td>
+              <td>否（生成假想文档再 embedding）</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="llm-generation">
+        <h2>8. Generation：LLM Context 组成与来源</h2>
+        <p>这是线上最重要的拼装路径。<code>LLMNode.execute</code> 按以下顺序构建 messages：</p>
+
+        <div class="mermaid">
+flowchart LR
+  A["PromptInjector<br/>rag.answer.system<br/>priority=100"] --> M["ContextItem 列表"]
+  B["state.context_items<br/>经 Assembler 过滤"] --> M
+  C["state.query<br/>再追加 USER<br/>priority=0"] --> M
+  M --> P["ContextPolicy<br/>排序 / 截断"]
+  P --> CB["ContextBuilder<br/>type→role + 前缀"]
+  CB --> LLM["ModelRouter.achat"]
+        </div>
+
+        <h3>8.1 各层信息来源</h3>
+        <table>
+          <thead>
+            <tr><th>层</th><th>ContextItem.type</th><th>priority（典型）</th><th>内容</th><th>来源</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>System Prompt</td>
+              <td><code>system</code></td>
+              <td>100（binding）</td>
+              <td>「仅依据 [retrieval] 回答…」</td>
+              <td><code>prompts/rag_answer_system.txt</code> via PromptRegistry</td>
+            </tr>
+            <tr>
+              <td>检索块</td>
+              <td><code>retrieval</code></td>
+              <td>100 − rank</td>
+              <td>chunk 文本（可选 parent_content）</td>
+              <td>rerank 后 <code>vector_results_to_context_items</code></td>
+            </tr>
+            <tr>
+              <td>用户问题</td>
+              <td><code>user</code></td>
+              <td>90</td>
+              <td>原始 query</td>
+              <td>load_memory · <code>_query_user_item</code></td>
+            </tr>
+            <tr>
+              <td>长期记忆</td>
+              <td><code>memory</code></td>
+              <td>55 + score×10</td>
+              <td>LTM 命中文本</td>
+              <td><code>ltm.search</code> → <code>records_to_context_items</code></td>
+            </tr>
+            <tr>
+              <td>短时记忆</td>
+              <td><code>memory</code></td>
+              <td>40</td>
+              <td><code>[user|assistant] …</code></td>
+              <td>STM 最近 8 轮 · <code>turns_to_context_items</code></td>
+            </tr>
+            <tr>
+              <td>路由状态</td>
+              <td><code>state</code></td>
+              <td>20</td>
+              <td><code>need_rag=…; route_reason=…</code></td>
+              <td>query_enhancer</td>
+            </tr>
+            <tr>
+              <td>重复用户问题</td>
+              <td><code>user</code></td>
+              <td>0</td>
+              <td>原始 query</td>
+              <td>LLMNode 强制追加</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>8.2 ContextBuilder 角色映射</h3>
+        <table>
+          <thead><tr><th>type</th><th>→ role</th><th>content 前缀</th></tr></thead>
+          <tbody>
+            <tr><td>system</td><td>system</td><td>（无）</td></tr>
+            <tr><td>user</td><td>user</td><td>（无）</td></tr>
+            <tr><td>retrieval</td><td>system</td><td><code>[retrieval]\n</code></td></tr>
+            <tr><td>memory</td><td>system</td><td><code>[memory]\n</code></td></tr>
+            <tr><td>tool</td><td>system</td><td><code>[tool]\n</code></td></tr>
+            <tr><td>state</td><td>system</td><td><code>[state]\n</code></td></tr>
+          </tbody>
+        </table>
+        <p>排序关键字：<code>priority</code> 降序 → type rank（system &lt; tool &lt; memory &lt; retrieval &lt; state &lt; user）→ id。单条默认最多 4000 字符。</p>
+
+        <h3>8.3 典型 RAG 轮次 messages 形态</h3>
+        <pre><code>system: 你是面向 LangGraph 知识库的问答助手。
+        请仅依据提供的 [retrieval] 上下文回答……
+
+system: [retrieval]
+        &lt;rerank 后的 chunk #0&gt;
+
+system: [retrieval]
+        &lt;chunk #1&gt;
+        …
+
+user:   &lt;当前用户问题&gt;              ← load_memory priority=90
+
+system: [memory]
+        [user] &lt;上一轮用户&gt;
+
+system: [memory]
+        [assistant] &lt;上一轮助手&gt;
+
+system: [memory]
+        &lt;LTM 命中（若有）&gt;
+
+system: [state]
+        need_rag=True; route_reason=default_knowledge_query
+
+user:   &lt;当前用户问题&gt;              ← LLMNode 再追加 priority=0</code></pre>
+
+        <div class="callout warn">
+          用户问题可能出现<strong>两次</strong>（priority 90 与 0）。高优先级那条排序更靠前；低优先级那条落在消息列表末尾附近。
+        </div>
+
+        <h3>8.4 System Prompt 全文来源</h3>
+        <p class="path-src">文件：<code>src/langgraph_rag/prompts/rag_answer_system.txt</code> · Prompt ID：<code>rag.answer.system</code></p>
+        <pre><code>你是面向 LangGraph 知识库的问答助手。
+请仅依据提供的 [retrieval] 上下文回答用户问题；若上下文不足，请明确说明无法从知识库确认。
+回答简洁、准确，必要时可引用上下文中的关键表述。</code></pre>
+      </section>
+
+      <section id="llm-direct">
+        <h2>9. Direct Answer：LLM Context 组成</h2>
+        <p>不走 ContextBuilder / PromptRegistry，节点内手动拼装：</p>
+        <pre><code>system: You are a helpful assistant. Answer briefly and conversationally.
+        Do not invent knowledge-base citations.     ← _DIRECT_SYSTEM
+
+system: [memory]
+        &lt;每条 MEMORY ContextItem.content&gt;          ← Assembler 过滤后仅 MEMORY 被循环加入
+
+user:   &lt;query&gt;                                   ← 直接取 state.query</code></pre>
+        <p>Assembler 对 <code>direct_answer</code> 还允许 SYSTEM / USER / STATE，但节点实现<strong>只把 MEMORY 写入 chat messages</strong>；USER/STATE 不进入该次 LLM 调用。</p>
+      </section>
+
+      <section id="llm-aux">
+        <h2>10. 辅助 LLM 调用的 Context</h2>
+        <p>均不使用 PromptRegistry / context_items，固定两段式 messages：</p>
+        <table>
+          <thead><tr><th>调用</th><th>system（常量）</th><th>user</th><th>产出用途</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Rewrite</td>
+              <td>Rewrite … Output ONLY the rewritten query…</td>
+              <td>normalized query</td>
+              <td>替换检索主查询</td>
+            </tr>
+            <tr>
+              <td>Decompose</td>
+              <td>Split into 2-4 … one per line…</td>
+              <td>rewritten/normalized query</td>
+              <td><code>rewritten_queries</code> 多查询列表</td>
+            </tr>
+            <tr>
+              <td>HyDE</td>
+              <td>Write a short technical paragraph…</td>
+              <td>各 search query</td>
+              <td>假想文档 → embedding 检索</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="context-lifecycle">
+        <h2>11. ContextItem 生命周期（数据流）</h2>
+        <div class="mermaid">
+sequenceDiagram
+  participant Host as Host / Chat
+  participant R as router
+  participant LM as load_memory
+  participant QE as query_enhancer
+  participant Ret as retrieval
+  participant RR as rerank
+  participant Ctx as context
+  participant Gen as generation
+  participant Ver as verification
+  participant SM as save_memory
+
+  Host->>R: query + metadata
+  R->>R: need_rag, route_reason
+  R->>LM: state
+  LM->>LM: + USER(query)<br/>+ MEMORY(STM/LTM)
+  alt need_rag
+    LM->>QE: context_items
+    QE->>QE: rewritten_queries<br/>+ STATE(route)
+    QE->>Ret: queries
+    Ret->>Ret: + RETRIEVAL(chunks)
+    Ret->>RR: retrieved_chunks
+    RR->>RR: 重排截断<br/>重建 RETRIEVAL
+    RR->>Ctx: context_items
+    Ctx->>Ctx: filter / select<br/>preview messages
+    Ctx->>Gen: context_items
+    Gen->>Gen: + SYSTEM prompt<br/>+ query(USER prio0)<br/>→ LLM answer
+    Gen->>Ver: answer
+    Ver->>Ver: verified flags
+    Ver->>SM: answer
+  else not need_rag
+    LM->>Gen: （走 direct_answer）
+    Note over Gen: 直答节点单独拼 messages
+    Gen->>SM: answer
+  end
+  SM->>SM: STM append<br/>可选 LTM write
+        </div>
+
+        <h3>按节点累加的 context_items</h3>
+        <div class="ctx-layer">
+          <div class="role">after load_memory</div>
+          USER(query) · MEMORY(STM×≤8) · MEMORY(LTM×≤3)
+        </div>
+        <div class="ctx-layer">
+          <div class="role">after query_enhancer</div>
+          上述 + STATE(route)
+        </div>
+        <div class="ctx-layer">
+          <div class="role">after retrieval / rerank</div>
+          非 RETRIEVAL 保留 + 新 RETRIEVAL(chunks)
+        </div>
+        <div class="ctx-layer">
+          <div class="role">after context（可选）</div>
+          Selector 去重并按 max_chars 截取后的子集
+        </div>
+        <div class="ctx-layer">
+          <div class="role">inside generation / LLMNode</div>
+          SYSTEM(prompt) + assembled items + USER(query, prio=0) → ChatMessage[]
+        </div>
+      </section>
+
+      <section id="assembler">
+        <h2>12. ContextAssembler 节点策略</h2>
+        <table>
+          <thead><tr><th>node 名</th><th>允许的 ContextItem.type</th></tr></thead>
+          <tbody>
+            <tr><td><code>generation</code></td><td>system, user, memory, retrieval, state, tool</td></tr>
+            <tr><td><code>retrieval</code></td><td>user, state</td></tr>
+            <tr><td><code>verification</code></td><td>retrieval, system, memory</td></tr>
+            <tr><td><code>direct_answer</code></td><td>system, user, memory, state</td></tr>
+          </tbody>
+        </table>
+        <p>过滤后按 priority 降序排列。Selector（若配置）在 context 节点做内容去重与总字符预算。</p>
+      </section>
+
+      <section id="caveats">
+        <h2>13. 实现注意点</h2>
+        <ul>
+          <li><code>context</code> 节点产出的 <code>messages</code> ≠ generation 实际喂给 LLM 的 messages（LLMNode 重建）。</li>
+          <li>用户 query 可能在 generation messages 中重复出现两次。</li>
+          <li><code>verified=false</code> 不会触发重试或重新检索；仅写入观测字段。</li>
+          <li>Web UI 的 conversation 历史不直接进入图；图依赖 STM/LTM。</li>
+          <li>工具协议（ToolRegistry / ToolExecutor）在共享内核存在，但本问答 DAG 未接线。</li>
+        </ul>
+      </section>
+
+      <section id="sources">
+        <h2>14. 源码索引</h2>
+        <table>
+          <thead><tr><th>主题</th><th>路径</th></tr></thead>
+          <tbody>
+            <tr><td>图定义</td><td><code>src/langgraph_rag/agent/workflow.py</code></td></tr>
+            <tr><td>节点实现</td><td><code>src/langgraph_rag/agent/nodes.py</code></td></tr>
+            <tr><td>状态</td><td><code>src/langgraph_rag/agent/state.py</code></td></tr>
+            <tr><td>路由</td><td><code>src/langgraph_rag/routing/router.py</code></td></tr>
+            <tr><td>Assembler / Selector</td><td><code>src/langgraph_rag/context/</code></td></tr>
+            <tr><td>ContextBuilder / Policy</td><td><code>src/agent_base/context/</code></td></tr>
+            <tr><td>LLMNode</td><td><code>src/agent_base/graph/nodes/llm.py</code></td></tr>
+            <tr><td>记忆转换</td><td><code>src/langgraph_rag/memory/converters.py</code></td></tr>
+            <tr><td>答案 Prompt</td><td><code>src/langgraph_rag/prompts/rag_answer_system.txt</code></td></tr>
+            <tr><td>查询增强</td><td><code>src/langgraph_rag/query/</code></td></tr>
+            <tr><td>校验</td><td><code>src/langgraph_rag/verification/verifier.py</code></td></tr>
+            <tr><td>聊天入口</td><td><code>src/rag_app/chat_service.py</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer>
+        基于仓库现行代码整理 · 图路径以 <code>workflow.py</code> 为准 · 可在浏览器中直接打开本文件查看 Mermaid 图
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

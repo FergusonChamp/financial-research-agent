@@ -1,0 +1,25 @@
+routes:
+  chat.default:
+    provider: deepseek
+    model: deepseek-v4-pro
+    params:
+      temperature: 0.2
+  embed.default:
+    provider: openai
+    model: text-embedding-3-small
+  chat.qwen:
+    provider: qwen
+    model: qwen-plus
+    params:
+      temperature: 0.2
+  chat.deepseek:
+    provider: deepseek
+    model: deepseek-v4-pro
+  chat.claude:
+    provider: anthropic
+    model: claude-3-5-haiku-latest
+    params:
+      max_tokens: 1024
+  chat.local:
+    provider: local
+    model: llama3.1

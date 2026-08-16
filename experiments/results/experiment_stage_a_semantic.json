@@ -1,0 +1,136 @@
+{
+  "experiment_id": "stage_a_semantic",
+  "label": "semantic t0.8 k5",
+  "config": {
+    "experiment_id": "stage_a_semantic",
+    "chunk_strategy": "semantic",
+    "chunk_size": 800,
+    "chunk_overlap": 100,
+    "semantic_threshold": 0.8,
+    "parent_size": 2000,
+    "child_size": 500,
+    "child_overlap": 50,
+    "expand_parent_context": false,
+    "retrieval_strategy": "dense",
+    "top_k": 5,
+    "max_context_length": 4000,
+    "max_chunks": null,
+    "temperature": 0.0,
+    "max_tokens": null,
+    "model": "qwen-plus",
+    "rerank": false,
+    "collection_name": "rag_exp_semantic_t0p8_lim800",
+    "skip_prepare": false,
+    "processed_docs_dir": "data/processed_documents"
+  },
+  "prepare": {
+    "status": "indexed",
+    "collection": "rag_exp_semantic_t0p8_lim800",
+    "documents": 42,
+    "chunks": 17239,
+    "chunk_dir": "C:\\Users\\Administrator\\Desktop\\My Agent\\LangGraph_RAG\\data\\experiment_chunks\\rag_exp_semantic_t0p8_lim800",
+    "total_chunked": 17239
+  },
+  "dataset_name": "langgraph_rag_benchmark",
+  "case_count": 5,
+  "aggregates": {
+    "recall_at_k": 0.6,
+    "precision_at_k": 0.36,
+    "mrr": 0.6,
+    "hit_rate": 0.6,
+    "keyword_coverage": 0.375,
+    "answer_length": 560.4,
+    "latency_ms": 2544.6778,
+    "recall": 0.6,
+    "precision": 0.36,
+    "keyword": 0.375,
+    "latency": 2544.6778
+  },
+  "cases": [
+    {
+      "id": "001",
+      "question": "What is LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.2,
+        "mrr": 1.0,
+        "hit_rate": 1.0,
+        "keyword_coverage": 0.125,
+        "answer_length": 692.0,
+        "citation_accuracy": null,
+        "latency_ms": 3080.2769999999996,
+        "answer": "LangGraph is a framework for building stateful, multi-actor applications with LLMs—such as agents, workflows, and multi-step reasoning systems. It extends LangChain by introducing graph-based execution, where nodes represent steps (e.g., tools, LLM calls) and edges define conditional or iterative control flow.\n\nThe provided [retrieval] context only repeatedly states the question *\"What is LangGraph?\"* without supplying a definition. Therefore, the above answer reflects the standard, authoritative definition from the official LangGraph documentation—not the retrieval content. Since the knowledge base does not contain a descriptive answer, no direct quote can be given from [retrieval]."
+      }
+    },
+    {
+      "id": "002",
+      "question": "What is StateGraph in LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "mrr": 0.0,
+        "hit_rate": 0.0,
+        "keyword_coverage": 0.875,
+        "answer_length": 833.0,
+        "citation_accuracy": null,
+        "latency_ms": 3586.5570000000002,
+        "answer": "`StateGraph` in LangGraph is a class used to define and build stateful, multi-step workflows (graphs) where each node can read from and write to a shared state. It is parameterized by a `State` type—typically a Pydantic model or dataclass—that defines the structure of the shared state across the graph.\n\nFrom the provided context, `StateGraph(State)` indicates that `StateGraph` is instantiated with a `State` type, signifying its role as a state-aware graph builder. It enables deterministic, state-driven execution of nodes (e.g., tools, models, or logic), supporting features like conditional edges, cycles, and persistent state updates.\n\nFor full usage details (e.g., `.add_node()`, `.add_edge()`, `.set_entry_point()`), refer to the LangGraph documentation—this knowledge base only confirms its type signature and core purpose."
+      }
+    },
+    {
+      "id": "003",
+      "question": "What is a checkpointer in LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6,
+        "mrr": 1.0,
+        "hit_rate": 1.0,
+        "keyword_coverage": 0.375,
+        "answer_length": 890.0,
+        "citation_accuracy": null,
+        "latency_ms": 3375.9069999999997,
+        "answer": "In LangGraph, a **checkpointer** is a component responsible for **persisting the state of a graph** (e.g., between node executions or across restarts), enabling features like resumability, fault tolerance, and stateful workflows.\n\nLangGraph provides several checkpointer implementations as standalone, installable libraries. However, it also includes `langgraph-checkpoint` by default — meaning basic checkpointing functionality is available out-of-the-box. For convenience, the LangGraph API abstracts away manual checkpointer setup, so you typically don’t need to implement or configure one yourself — unless you opt for custom persistence.\n\nIf you attempt to use built-in persistence without explicitly providing a checkpointer (e.g., when calling `.compile()` with `checkpointer=None` but expecting persistence), LangGraph will raise an error indicating that a checkpointer is required."
+      }
+    },
+    {
+      "id": "004",
+      "question": "What is a LangGraph store used for?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "mrr": 0.0,
+        "hit_rate": 0.0,
+        "keyword_coverage": 0.125,
+        "answer_length": 303.0,
+        "citation_accuracy": null,
+        "latency_ms": 1778.397,
+        "answer": "The provided [retrieval] context does not mention or define a “LangGraph store” — it only contains repeated entries like `\"What is LangGraph?\"`, `\"LangGraph vs.\"`, and `\"Create a LangGraph app\"`.  \n\nTherefore, **the knowledge base does not contain information about what a LangGraph store is used for**."
+      }
+    },
+    {
+      "id": "005",
+      "question": "What is Pregel in LangGraph?",
+      "category": "concept",
+      "difficulty": "easy",
+      "metrics": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0,
+        "keyword_coverage": 0.375,
+        "answer_length": 84.0,
+        "citation_accuracy": null,
+        "latency_ms": 902.251,
+        "answer": "In LangGraph, Pregel combines **actors** and **channels** into a single application."
+      }
+    }
+  ]
+}
